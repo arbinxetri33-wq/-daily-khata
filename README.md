@@ -1,137 +1,135 @@
 <!DOCTYPE html>
-<html lang="ne"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hello Burger</title>
+<html lang="ne"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hello Burger Cafe</title>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/nepali-date-converter@3.4.0/dist/nepali-date-converter.umd.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#2b1512;font:16px Mukta,system-ui,sans-serif}
-#app{max-width:560px;margin:auto;padding-bottom:40px}
-input,select,button{font:inherit;border:1.5px solid #b32d25;border-radius:12px;padding:9px;background:#fff;color:#2b1512;min-width:0}
-input,select{width:100%}button{font-weight:600}
-header{background:#b32d25;color:#fff;padding:14px;border-bottom:14px solid;border-image:repeating-linear-gradient(90deg,#b32d25 0 12px,#f7c752 12px 24px) 14}
-h2{margin:18px 14px 8px;font-weight:800}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.seg{display:flex;gap:4px;margin:8px 0}.seg button{flex:1;border-color:#eadbb8}.seg .on{background:#fdf2cc;color:#b32d25;border-color:#b32d25}
-.yellow{background:#f7c752;margin:12px;padding:12px;border-radius:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-weight:600}
-.red{background:#b32d25;color:#fff;padding:12px 14px;border-radius:14px;margin:10px 12px;display:flex;justify-content:space-between;font-weight:800;font-size:20px}
-.item{padding:10px 14px;border-bottom:1px solid #f0e2bd;background:linear-gradient(90deg,#fff7dd,#fff)}
-.step{display:flex}.step button{background:#fdf2cc;width:42px}.step input{width:64px;text-align:center}
-.low{border:1.5px dashed #c9a94f;font-size:13px}.low.on{background:#f7c752}
-table{width:calc(100% - 24px);margin:0 12px;border-collapse:collapse}th{background:#f7c752}td,th{padding:8px;text-align:left;border-bottom:1px solid #f0e2bd}
-.wide{display:block;width:calc(100% - 24px);margin:8px 12px;background:#b32d25;color:#fff}
-</style></head><body><div id="app">Khulirako cha…</div>
-<script type="module">
-const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-const {initializeApp}=await import(V+'app.js');
-const A=await import(V+'auth.js'),F=await import(V+'firestore.js');
-const app=initializeApp({apiKey:"AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA",authDomain:"hello-burger-system.firebaseapp.com",projectId:"hello-burger-system",appId:"1:328980664146:web:1a2a98a30d835ca70af48b"},'khata');
-const auth=A.getAuth(app),db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
-const NAMES={bc:'भगवान चोक',ks:'कृषिठोक',ck:'Central Kitchen'},CATS=['Dairy & Vegetable','Meat & Chicken','Bakery & Buns','Grocery & Packing','Other'];
-const I=(n,u,r,c,s='')=>({id:n,n,u,r,c,s});
-let list=[I('दूध','ltr',55,0),I('पनिर','kg',850,0),I('मोजरेला चिज','kg',1350,0),I('बन्दा','kg',0,0),I('प्याज','kg',0,0),I('टमाटर','kg',0,0),I('चिकेन','kg',0,1,'दियालो फ्रेस हाउस'),I('Burger Bun','pcs',0,2),I('Pizza Dough','pcs',0,2),I('किराना','pcs',0,3,'नयाँ मिलन'),I('Gas','pcs',0,4),I('Staff Advance','pcs',0,4),I('अटो/खाजा','pcs',0,4)];
-let role,br,data={},orders=[],tab=0,cat=0,filter='all',oq={},subs=[],timer;
+#app{max-width:560px;margin:auto;padding-bottom:90px}
+input,select,button{font:inherit;padding:9px;border:1.5px solid #b32d25;border-radius:12px;background:#fff;color:#2b1512;min-width:0}
+input,select{width:100%}input[readonly]{background:#eee;border-color:#ccc}button{font-weight:600}
+header{background:#b32d25;color:#fff;padding:14px;border-bottom:8px solid #f7c752}header h1{font-size:20px;margin:0}
+h2{font-size:21px;margin:16px 14px 6px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:flex;position:sticky;top:0;background:#fff;z-index:2}.tabs button{flex:1;border:0;border-radius:0;font-size:14px}.on{background:#fdf2cc!important;color:#b32d25;box-shadow:inset 0 -3px #b32d25}
+.box{background:#f7c752;margin:12px;padding:12px;border-radius:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.red{background:#b32d25;color:#fff;padding:12px 14px;border-radius:14px;margin:10px 12px}.red .row{font-weight:600}
+.item{padding:10px 14px;border-bottom:1px solid #f0e2bd}.step{display:flex}.step button{width:40px;background:#fdf2cc}.step input{width:62px;text-align:center}
+.wide{display:block;width:calc(100% - 24px);margin:8px 12px}.green{background:#168a3a;border-color:#168a3a;color:#fff}
+.bar{position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:16px 16px 0 0}
+.modal{position:fixed;inset:0;background:#b32d25;display:grid;place-items:center;z-index:9;overflow:auto}.modal form{background:#fff;padding:22px;border-radius:20px;width:min(90%,340px);text-align:center}.modal input,.modal button{width:100%;margin:6px 0;text-align:center}
+</style></head><body><div id="app"></div><div id="modal"></div>
+<script>
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=['Dairy & Vegetable','Meat & Chicken','Bakery & Buns','Frozen & Fries','Packaging & Gas','Staff Khaja & Other'];
+const SEED=['दूध Milk,ltr,110;पनिर Paneer,kg,850;मोजरेला चिज Mozzarella,kg,1350;बटर Butter,kg,950;बन्दा Cabbage,kg,60;प्याज Onion,kg,80;टमाटर Tomato,kg,90','चिकेन बोनलेस Boneless,kg,550;चिकेन ड्रमस्टिक Drumstick,kg,480;सॉसेज Sausage,pkt,380','बर्गर बन Burger Bun,pcs,25;पिज्जा बेस Pizza Base,pcs,60;ब्रेड Bread,pkt,80','फ्रेन्च फ्राइज Fries,kg,380;नगेट्स Nuggets,pkt,450;म:म: Momo,pkt,300','बर्गर बक्स Box,pcs,12;टिस्यु Tissue,pkt,60;पेपर कप Cup,pcs,4;ग्यास Gas,cyl,1910','स्टाफ खाजा Khaja,plate,100;पानी Water Jar,jar,60;अटो भाडा Fare,trip,100'];
+const B={bc:'भगवान चोक Bhagwan Chowk',ks:'कृषिथोक Krishithok'};
+let S={pins:{owner:'0000',ks:'1111',bc:'2222'},items:SEED.flatMap((s,c)=>s.split(';').map((x,i)=>{const [n,u,r]=x.split(',');return{id:'s'+c+'_'+i,c,n,u,r:+r}})),days:{},cart:{},orders:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('hbcafe')))}catch(e){}
+const store=()=>{try{localStorage.setItem('hbcafe',JSON.stringify(S))}catch(e){alert('सेभ भएन')}};
+let role,br='bc',tab=0,filter='all',date;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rs=n=>'Rs. '+(Math.round(n*100)/100).toLocaleString('en-IN');
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kathmandu'}).format(new Date());
-let date=today();
-const fail=e=>alert('भएन: '+e.message),vals=o=>Object.values(o||{}),sum=a=>a.reduce((s,x)=>s+x,0);
-const day=(d=date,b=br)=>data[b]?.[d]||{};
-const sales=d=>sum(vals(d.sales));
-const spent=d=>sum(vals(d.x).map(x=>x.q*x.r));
-const net=d=>(d.sales?.c||0)+(d.add||0)-(d.hand||0)-sum(vals(d.x).filter(x=>x.m=='cash').map(x=>x.q*x.r))-sum(vals(d.pays).filter(p=>p.m=='cash').map(p=>p.a));
-const before=d=>Object.keys(data[br]||{}).filter(k=>k<d).sort().reduce((v,k)=>{const x=data[br][k];return x.counted??(x.open??v)+net(x)},0);
-const save=o=>F.setDoc(F.doc(db,'bm_khata',br,'days',date),o,{merge:true}).catch(fail);
-const saveList=()=>F.setDoc(F.doc(db,'bm_khata','config'),{list},{merge:true}).catch(fail);
-const draw=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement?.tagName!='INPUT')render()},120)};
-document.addEventListener('focusout',draw);
+const dn=n=>String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+function bsDate(d){
+ const x=new Date(d+'T12:00');
+ try{const N=window.NepaliDate.default||window.NepaliDate,n=new N(x);
+ return dn(n.getDate())+' '+['बैशाख','जेठ','असार','साउन','भदौ','असोज','कात्तिक','मंसिर','पुस','माघ','फागुन','चैत'][n.getMonth()]+' '+dn(n.getYear())+', '+['आइतबार','सोमबार','मंगलबार','बुधबार','बिहीबार','शुक्रबार','शनिबार'][x.getDay()]}catch(e){return ''}
+}
+const eng=d=>new Date(d+'T12:00').toDateString();
+const day=(d=date,b=br)=>S.days[b+'|'+d]||{q:{},r:{},low:{}};
+const edit=()=>S.days[br+'|'+date]||=day();
+const rate=i=>day().r[i.id]??i.r;
+const sales=x=>(+x.cash||0)+(+x.qr||0)+(+x.online||0);
+const spent=x=>S.items.reduce((s,i)=>s+(x.q[i.id]||0)*(x.r[i.id]??i.r),0);
+function opening(d){
+ const x=day(d);if(x.open!=null)return x.open;
+ const p=Object.keys(S.days).filter(k=>k.startsWith(br+'|')&&k<br+'|'+d).sort().pop();
+ if(!p)return 0;const pd=p.split('|')[1];return opening(pd)+(+S.days[p].cash||0)-spent(S.days[p]);
+}
+const net=()=>opening(date)+(+day().cash||0)-spent(day());
+const cart=()=>S.cart[br]||={};
+const picked=()=>S.items.filter(i=>cart()[i.id]).map(i=>({n:i.n,u:i.u,r:i.r,q:cart()[i.id]}));
+const total=a=>a.reduce((s,i)=>s+i.q*i.r,0);
 
-A.onAuthStateChanged(auth,u=>{
- subs.forEach(f=>f());subs=[];data={};orders=[];
- if(!u)return login();
- role=u.email.split('@')[0];br=role=='owner'?'bc':role;tab=role=='ck'?2:0;
- (role=='owner'?['bc','ks','ck']:[role]).forEach(b=>subs.push(F.onSnapshot(F.collection(db,'bm_khata',b,'days'),s=>{data[b]={};s.forEach(d=>data[b][d.id]=d.data());draw()},fail)));
- subs.push(F.onSnapshot(F.doc(db,'bm_khata','config'),s=>{list=s.data()?.list||list;draw()},fail));
- subs.push(F.onSnapshot(F.query(F.collection(db,'bm_khata','shared','orders'),F.orderBy('ts','desc'),F.limit(40)),s=>{orders=s.docs.map(d=>({id:d.id,...d.data()}));draw()},fail));
- render();
-});
 function login(){
- $('app').innerHTML=`<header><h2>🍔 Hello Burger</h2></header><div class="yellow"><select id="who"><option value="owner">Owner</option>${Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><p><input id="pin" type="password" placeholder="PIN / Password"></p><button class="wide" data-a="login">Login</button></div>`;
+ $('app').innerHTML='';
+ $('modal').innerHTML=`<div class="modal"><form id="lf"><h2>🍔 Hello Burger Login</h2><label>आफ्नो PIN हाल्नुहोस्:</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="green">खोल्नुहोस् (Enter)</button></form></div>`;
+ $('lf').onsubmit=e=>{e.preventDefault();const r=Object.keys(S.pins).find(k=>S.pins[k]==$('pin').value);if(!r){$('pin').value='';return alert('PIN मिलेन')}role=r;br=r=='owner'?br:r;date=today();tab=0;$('modal').innerHTML='';render()};
 }
-const seg=(a,items,cur)=>`<div class="seg">${items.map(([v,l])=>`<button data-a="${a}" data-v="${v}" class="${v==cur?'on':''}">${l}</button>`).join('')}</div>`;
-const step=(a,id,q)=>`<div class="step"><button data-a="${a}" data-v="${esc(id)}" data-d="-1">−</button><input type="number" inputmode="decimal" data-c="${a}" data-v="${esc(id)}" value="${q||''}" placeholder="0"><button data-a="${a}" data-v="${esc(id)}" data-d="1">+</button></div>`;
-
-function render(){
- if(!role)return;
- let bs='';try{const N=window.NepaliDate?.default||window.NepaliDate;bs=new N(new Date(date+'T12:00')).format('DD MMMM YYYY, dddd','np')}catch(e){}
- $('app').innerHTML=`<header><div class="row"><b>🍔 Hello Burger</b><button data-a="out">${role=='owner'?'Owner Mode ⏻':'Logout'}</button></div>
- <h2 style="margin:6px 0;color:#f7c752">${bs}</h2><div class="row"><button data-a="date" data-v="-1">◀</button><input type="date" data-c="date" value="${date}"><button data-a="date" data-v="1">▶</button></div>
- ${role=='owner'?seg('br',Object.entries(NAMES),br):`<h2>${NAMES[br]}</h2>`}</header>
- ${seg('tab',[[0,'१. Closing हिसाब'],[1,'२. Smart Order'],[2,'३. Central Kitchen']],tab)}${[closing,order,kitchen][tab]()}`;
+function settings(){
+ $('modal').innerHTML=`<div class="modal"><form id="sf"><h2>⚙️ PIN बदल्ने</h2>${[['owner','Owner'],['ks','Krishithok'],['bc','Bhagwan Chowk']].map(([k,l])=>`<label>${l}<input name="${k}" inputmode="numeric" maxlength="4" value="${S.pins[k]}"></label>`).join('')}<button class="green">सेभ</button><button type="button" id="cl">बन्द</button></form></div>`;
+ $('cl').onclick=()=>$('modal').innerHTML='';
+ $('sf').onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target)),v=Object.values(p);if(!v.every(x=>/^\d{4}$/.test(x))||new Set(v).size<3)return alert('तीनवटै फरक ४ अंकको PIN हाल्नुस्');S.pins=p;store();$('modal').innerHTML=''};
 }
+const step=(t,id,q)=>`<div class="step"><button data-a="${t}" data-id="${id}" data-d="-1">−</button><input type="number" inputmode="decimal" data-in="${t}" data-id="${id}" id="${t}_${id}" value="${q||''}" placeholder="0"><button data-a="${t}" data-id="${id}" data-d="1">+</button></div>`;
+const card=(i,t,r,q)=>`<div class="item"><div class="row"><b>${esc(i.n)}</b><span>${t=='q'?`<button data-a="low" data-id="${i.id}" class="${day().low[i.id]?'on':''}">सकिन लाग्यो (!)</button>`:''}${role=='owner'&&t=='q'?` <button data-a="del" data-id="${i.id}">🗑</button>`:''}</span></div>
+<div class="row"><label>मूल्य/${esc(i.u)}<input style="width:88px" type="number" inputmode="decimal" data-in="rate" data-from="${t}" data-id="${i.id}" value="${r}" ${role=='owner'?'':'readonly'}></label>${step(t,i.id,q)}<b id="${t}t_${i.id}">${rs((q||0)*r)}</b></div></div>`;
 
 function closing(){
- const d=day(),open=d.open??before(date),exp=open+net(d),diff=Math.round((d.counted-exp)*100)/100;
- const box=(label,c,v)=>`<label>${label}<input type="number" inputmode="decimal" data-c="${c}" value="${v??''}" placeholder="0"></label>`;
- const due={};vals(data[br]).forEach(x=>{vals(x.x).forEach(i=>{if(i.m=='credit'&&i.q)due[i.s||'अन्य']=(due[i.s||'अन्य']||0)+i.q*i.r});vals(x.pays).forEach(p=>due[p.s]=(due[p.s]||0)-p.a)});
- return `<div class="yellow"><h2 style="margin:0 0 8px">दैनिक बिक्री</h2><div class="grid">${box('सुरुको नगद','open',open)}${box('नगद बिक्री','s_c',d.sales?.c)}${box('Fonepay / QR','s_q',d.sales?.q)}${box('Online Food App','s_o',d.sales?.o)}${box('ग्राहक उधारो','s_due',d.sales?.due)}</div></div>
- <div class="red"><span>जम्मा बिक्री</span><span>${rs(sales(d))}</span></div>
- <h2>दैनिक खर्च / सामान</h2>${seg('cat',CATS.map((c,i)=>[i,c.split(' ')[0]]),cat)}<h2 class="row"><span>${CATS[cat]}</span><span>${rs(spent(d))}</span></h2>
- ${list.filter(i=>i.c==cat).map(i=>{const x=d.x?.[i.id]||{},r=x.r??i.r,id=esc(i.id);return `<div class="item"><div class="row"><b>${esc(i.n)}</b><span><button class="low ${d.low?.[i.id]?'on':''}" data-a="low" data-v="${id}">सकिन लाग्यो (!)</button> ${role=='owner'?`<button data-a="del" data-v="${id}">🗑</button>`:''}</span></div>
- <div class="row"><label>मूल्य/${i.u}<input style="width:90px" type="number" data-c="rate" data-v="${id}" value="${r||''}" ${i.r&&role!='owner'?'readonly':''}></label>${step('qty',i.id,x.q)}<b>${rs((x.q||0)*r)}</b></div>
- <select data-c="mode" data-v="${id}">${[['cash','🟢 नगद'],['qr','🔵 QR/Bank'],['credit','🟠 उधारो '+esc(i.s)]].map(([v,l])=>`<option value="${v}" ${v==(x.m||'cash')?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}
- ${role=='owner'?'<button class="wide" data-a="new">➕ नयाँ सामान</button>':''}
- <h2>गल्ला मिलान</h2><div class="yellow grid">${box('गल्लामा थपेको','add',d.add)}${box('Owner/Bank लाई दिएको','hand',d.hand)}${box('गनेको पैसा','counted',d.counted)}</div>
- <div class="red"><span>हुनुपर्ने Cash</span><span>${rs(exp)}</span></div><h2>${d.counted==null?'':!diff?'✅ ठ्याक्कै मिल्यो':diff<0?'❌ '+rs(-diff)+' कम':'⚠️ '+rs(diff)+' बढी'}</h2>
- <button class="wide" data-a="wa">📲 WhatsApp रिपोर्ट</button>
- <h2>Supplier बाँकी</h2><table>${Object.entries(due).map(([s,v])=>`<tr><td>${esc(s)}</td><td>${rs(v)}</td><td>${v>0?`<button data-a="pay" data-v="${esc(s)}" data-d="${v}">Pay</button>`:'✅'}</td></tr>`).join('')}</table>
- <h2>हिसाब खाता</h2><table><tr><th>मिति</th><th>बिक्री</th><th>खर्च</th></tr>${Object.keys(data[br]||{}).sort().reverse().slice(0,30).map(k=>`<tr><td>${k}</td><td>${rs(sales(data[br][k]))}</td><td>${rs(spent(data[br][k]))}</td></tr>`).join('')}</table>`;
+ const x=day(),f=(k,l,v)=>`<label>${l}<input type="number" inputmode="decimal" data-in="${k}" value="${v??''}" placeholder="0"></label>`;
+ return `<div class="box"><h2 style="margin:0">दैनिक बिक्री Daily Sales</h2><div class="grid">${f('open','सुरुको नगद',opening(date))}${f('cash','नगद बिक्री',x.cash)}${f('qr','Fonepay / QR',x.qr)}${f('online','Online Food App',x.online)}</div><div class="row"><b>जम्मा बिक्री</b><b id="ts">${rs(sales(x))}</b></div></div>
+ <h2>दैनिक खर्च / Stock Used</h2>${CATS.map((c,n)=>`<h2 style="color:#b32d25">${c}</h2>${S.items.filter(i=>i.c==n).map(i=>card(i,'q',rate(i),x.q[i.id])).join('')}${role=='owner'?`<button class="wide" data-a="add" data-id="${n}">➕ सामान थप्ने</button>`:''}`).join('')}
+ <div class="red"><div class="row">कुल बिक्री<span id="ts2">${rs(sales(x))}</span></div><div class="row">कुल खर्च<span id="te">${rs(spent(x))}</span></div><div class="row">Net Closing Cash<span id="tn">${rs(net())}</span></div></div>
+ <button class="wide green" data-a="copy">📋 Copy Summary for WhatsApp</button>`;
 }
-
-const suggest=id=>{const q=Object.keys(data[br]||{}).filter(k=>k<=date).sort().slice(-7).map(k=>data[br][k].x?.[id]?.q).filter(Boolean);return q.length?Math.round(sum(q)/q.length*2)/2:0};
-function order(){
- return `<h2>सामान अर्डर</h2>${list.filter(i=>i.c<4).map(i=>`<div class="item row"><span><b>${day().low?.[i.id]?'❗ ':''}${esc(i.n)}</b><br><small>सुझाव: ${suggest(i.id)} ${i.u}</small></span>${step('oq',i.id,oq[br+i.id])}</div>`).join('')}<button class="wide" data-a="send">अर्डर पठाउने</button>`;
-}
+const orderTab=()=>`<h2>सामान अर्डर Smart Order</h2>${S.items.filter(i=>i.c<5).map(i=>card(i,'o',i.r,cart()[i.id])).join('')}
+<button class="wide green" data-a="send">📤 Send Order to Kitchen (WhatsApp)</button>
+<div class="red bar row"><span id="oc">${picked().length} सामान</span><b id="og">${rs(total(picked()))}</b></div>`;
 function kitchen(){
- const show=orders.filter(o=>filter=='all'||o.br==filter),tot={};
- show.filter(o=>o.st!='done').forEach(o=>o.items.forEach(i=>{const t=tot[i.n]||={q:0,c:0,u:i.u};t.q+=i.q;t.c+=i.q*i.r}));
- return `${seg('filter',[['all','सबै शाखा'],['bc',NAMES.bc],['ks',NAMES.ks]],filter)}<h2>जम्मा चाहिने सामान</h2><table><tr><th>सामान</th><th>Total Qty</th><th>Total Cost</th></tr>${Object.entries(tot).map(([n,t])=>`<tr><td>${esc(n)}</td><td>${t.q} ${t.u}</td><td>${rs(t.c)}</td></tr>`).join('')}</table>
- <div class="red"><span>कुल (${Object.keys(tot).length} सामान)</span><span>${rs(sum(vals(tot).map(t=>t.c)))}</span></div><h2>आएका अर्डर</h2>
- ${show.map(o=>`<div class="item"><b>${NAMES[o.br]}</b> <small>${o.d}</small><br>${o.items.map(i=>esc(i.n)+' '+i.q+' '+i.u).join(', ')}<div class="row"><span>${{pending:'⏳ बाँकी',ready:'📦 तयार',done:'✅ बुझियो'}[o.st]||''}</span>${o.st=='pending'&&(role=='ck'||role=='owner')?`<button data-a="st" data-v="${o.id}" data-d="ready">तयार भयो</button>`:o.st=='ready'&&(role==o.br||role=='owner')?`<button data-a="st" data-v="${o.id}" data-d="done">बुझें</button>`:''}</div></div>`).join('')}`;
+ const list=S.orders.filter(o=>filter=='all'||o.br==filter),sum={};
+ list.filter(o=>o.st<2).forEach(o=>o.items.forEach(i=>{const s=sum[i.n]||={q:0,c:0,u:i.u};s.q+=i.q;s.c+=i.q*i.r}));
+ return `<div class="row box">${[['all','सबै'],['bc','Bhagwan Chowk'],['ks','Krishithok']].map(([k,l])=>`<button data-a="filter" data-id="${k}" class="${filter==k?'on':''}">${l}</button>`).join('')}</div>
+ <h2>जम्मा चाहिने सामान</h2>${Object.entries(sum).map(([n,s])=>`<div class="item row"><span>${esc(n)}</span><span>${s.q} ${esc(s.u)}</span><b>${rs(s.c)}</b></div>`).join('')}
+ <div class="red row"><span>कुल लागत</span><b>${rs(Object.values(sum).reduce((a,s)=>a+s.c,0))}</b></div><h2>आएका अर्डर</h2>
+ ${list.map(o=>`<div class="item"><b>${B[o.br]}</b><br><small>${bsDate(o.d)}</small><br>${o.items.map(i=>`${esc(i.n)} × ${i.q} ${esc(i.u)} = ${rs(i.q*i.r)}`).join('<br>')}<div class="row"><b>${['⏳ Pending','📦 Ready','🚚 Dispatched'][o.st]} | ${rs(total(o.items))}</b>${o.st<2?`<button data-a="next" data-id="${o.id}">${['Ready','Dispatched'][o.st]} ➜</button>`:''}</div></div>`).join('')}`;
 }
-
-const row=id=>{const i=list.find(x=>x.id==id),x=day().x?.[id]||{};return {n:i.n,r:x.r??i.r,q:x.q||0,m:x.m||'cash',s:i.s}};
-const setRow=(id,o)=>save({x:{[id]:{...row(id),...o}}});
-const stepSize=id=>['kg','ltr'].includes(list.find(i=>i.id==id).u)?.5:1;
-
+function render(){
+ $('app').innerHTML=`<header><div class="row"><h1>🍔 HELLO BURGER CAFE</h1>${role=='owner'?'<button data-a="set">⚙️ Settings / PIN</button>':''}</div><small>Birtamod, Jhapa</small>
+ <div style="color:#f7c752;font-size:21px;font-weight:800">${bsDate(date)}</div><div class="row"><button data-a="date" data-d="-1">◀</button><span>${eng(date)}</span><button data-a="date" data-d="1">▶</button></div>
+ <div class="row"><select id="br" ${role=='owner'?'':'disabled'}>${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select><button data-a="out">${role=='owner'?'Owner':'Staff'} ⏻</button></div></header>
+ <div class="tabs">${['१. Closing हिसाब','२. Smart Order','३. Central Kitchen'].map((l,n)=>`<button data-a="tab" data-id="${n}" class="${tab==n?'on':''}">${l}</button>`).join('')}</div>${[closing,orderTab,kitchen][tab]()}`;
+ $('br').onchange=e=>{br=e.target.value;render()};
+}
+function live(){
+ const x=day(),set=(id,v)=>{if($(id))$(id).textContent=v};
+ S.items.forEach(i=>{set('qt_'+i.id,rs((x.q[i.id]||0)*rate(i)));set('ot_'+i.id,rs((cart()[i.id]||0)*i.r))});
+ set('ts',rs(sales(x)));set('ts2',rs(sales(x)));set('te',rs(spent(x)));set('tn',rs(net()));set('oc',picked().length+' सामान');set('og',rs(total(picked())));
+}
+function setQty(t,id,q){
+ if(t=='o')cart()[id]=q;else{const x=edit();x.q[id]=q;x.r[id]??=S.items.find(i=>i.id==id).r}
+}
+const send=text=>{navigator.clipboard?.writeText(text).catch(()=>{});window.open('https://wa.me/?text='+encodeURIComponent(text))};
+document.addEventListener('input',e=>{
+ const {in:k,id,from}=e.target.dataset;if(!k)return;const v=Math.max(0,+e.target.value||0);
+ if(k=='rate'){if(role!='owner')return;S.items.find(i=>i.id==id).r=v;if(from=='q')edit().r[id]=v;else if(S.days[br+'|'+date])delete edit().r[id]}
+ else if(k=='q'||k=='o')setQty(k,id,v);
+ else if(k=='open'&&e.target.value==='')delete edit().open;
+ else edit()[k]=v;
+ store();live();
+});
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');if(!b)return;
- if(document.activeElement?.tagName=='INPUT')document.activeElement.blur();
- const {a,v,d}=b.dataset;
- if(a=='login')return A.signInWithEmailAndPassword(auth,$('who').value+'@hb.local',$('pin').value).catch(x=>alert(x.code));
- if(a=='out'){role='';return A.signOut(auth)}
- if(a=='tab')tab=+v;if(a=='cat')cat=+v;if(a=='filter')filter=v;if(a=='br')br=v;
- if(a=='date')date=new Date(Date.parse(date)+v*864e5).toISOString().slice(0,10);
- if(a=='qty')setRow(v,{q:Math.max(0,row(v).q+d*stepSize(v))});
- if(a=='oq')oq[br+v]=Math.max(0,(oq[br+v]||0)+d*stepSize(v));
- if(a=='low')save({low:{[v]:!day().low?.[v]}});
- if(a=='del'&&confirm('यो सामान हटाउने?')){list=list.filter(i=>i.id!=v);saveList()}
- if(a=='new'){const n=prompt('सामानको नाम');if(n){const u=prompt('एकाइ: kg / ltr / pcs','kg')||'kg',r=+prompt('एक एकाइको मूल्य','0')||0,s=prompt('Supplier (नभए खाली)')||'';list.push({id:'i'+Date.now(),n,u,r,c:cat,s});saveList()}}
- if(a=='send'){const items=list.filter(i=>oq[br+i.id]).map(i=>({n:i.n,u:i.u,r:i.r,q:oq[br+i.id]}));if(!items.length)return alert('परिमाण हाल्नुस्');F.addDoc(F.collection(db,'bm_khata','shared','orders'),{br,items,st:'pending',d:date,ts:Date.now()}).catch(fail);oq={};tab=2}
- if(a=='st')F.updateDoc(F.doc(db,'bm_khata','shared','orders',v),{st:d}).catch(fail);
- if(a=='pay'){const amt=+prompt('कति तिर्ने?',d);if(amt>0&&amt<=+d){const m=confirm('गल्लाको नगदबाट तिरेको हो?\nOK = गल्लाबाट, Cancel = Owner ले तिरेको')?'cash':'owner';save({pays:{['p'+Date.now()]:{s:v,a:amt,m}}})}}
- if(a=='wa'){const x=day();window.open('https://wa.me/?text='+encodeURIComponent(`Hello Burger ${NAMES[br]} ${date}\nबिक्री: ${rs(sales(x))}\nखर्च: ${rs(spent(x))}\nहुनुपर्ने Cash: ${rs((x.open??before(date))+net(x))}\nगनेको: ${x.counted??'-'}`))}
- render();
+ const b=e.target.closest('[data-a]');if(!b)return;const {a,id,d}=b.dataset;
+ if(a=='out'){role=null;return login()}
+ if(a=='set')return settings();
+ if(a=='tab')tab=+id;
+ if(a=='filter')filter=id;
+ if(a=='date')date=new Date(Date.parse(date)+d*864e5).toISOString().slice(0,10);
+ if(a=='q'||a=='o'){const i=S.items.find(i=>i.id==id),now=(a=='o'?cart():day().q)[id]||0;setQty(a,id,Math.max(0,now+d*(['kg','ltr'].includes(i.u)?.5:1)))}
+ if(a=='low'){const x=edit();x.low[id]=!x.low[id]}
+ if(a=='del'&&role=='owner'&&confirm('सामान हटाउने? पुराना दिनको खर्च पनि बदलिन्छ।'))S.items=S.items.filter(i=>i.id!=id);
+ if(a=='add'&&role=='owner'){const n=prompt('सामानको नाम');if(n)S.items.push({id:'i'+Date.now(),c:+id,n,u:prompt('एकाइ (kg/ltr/pcs)','kg')||'pcs',r:+prompt('मूल्य Rs.','0')||0})}
+ if(a=='next')S.orders.find(o=>o.id==id).st++;
+ if(a=='copy'){
+  const x=day(),used=S.items.filter(i=>x.q[i.id]).map(i=>`• ${i.n}: ${x.q[i.id]} ${i.u} × ${x.r[i.id]??i.r} = ${rs(x.q[i.id]*(x.r[i.id]??i.r))}`),low=S.items.filter(i=>x.low[i.id]).map(i=>i.n);
+  send(`🍔 HELLO BURGER CAFE\n${B[br]}\n${bsDate(date)} (${eng(date)})\n\nसुरुको नगद Opening: ${rs(opening(date))}\nCash: ${rs(+x.cash||0)}\nQR: ${rs(+x.qr||0)}\nOnline: ${rs(+x.online||0)}\nजम्मा बिक्री Total: ${rs(sales(x))}\n\nखर्च Expenses:\n${used.join('\n')}\nजम्मा खर्च: ${rs(spent(x))}\n\n⚠️ सकिन लाग्यो: ${low.join(', ')||'छैन'}\nNet Closing Cash: ${rs(net())}`);
+ }
+ if(a=='send'){
+  const items=picked();if(!items.length)return alert('परिमाण हाल्नुस्');
+  S.orders.unshift({id:String(Date.now()),br,d:today(),st:0,items});S.cart[br]={};
+  send(`📦 Hello Burger Order\n${B[br]}\n${bsDate(today())}\n\n${items.map(i=>`• ${i.n}: ${i.q} ${i.u} × ${i.r} = ${rs(i.q*i.r)}`).join('\n')}\n\nजम्मा: ${rs(total(items))}`);
+  tab=2;
+ }
+ store();render();
 });
-document.addEventListener('change',e=>{
- const {c,v}=e.target.dataset;if(!c)return;
- const val=e.target.value,num=val===''?null:+val;
- if(c=='date'){if(val)date=val}
- else if(c.startsWith('s_'))save({sales:{[c.slice(2)]:num||0}});
- else if(c=='qty')setRow(v,{q:num||0});
- else if(c=='oq')oq[br+v]=num||0;
- else if(c=='mode')setRow(v,{m:val});
- else if(c=='rate'){setRow(v,{r:num||0});if(role=='owner'){list.find(i=>i.id==v).r=num||0;saveList()}}
- else save({[c]:num});
- e.target.blur();draw();
-});
+login();
 </script></body></html>
