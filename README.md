@@ -65,8 +65,8 @@ A.onAuthStateChanged(auth,u=>{
 
 function login(){
  $('app').innerHTML=`<h1>HELLO BURGER Cash Book</h1><select id="who">${Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
- <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="४ अंक PIN"><button id="go">Login</button>`;
- $('go').onclick=()=>A.signInWithEmailAndPassword(auth,$('who').value+'@hb.local','hb-'+$('pin').value).catch(()=>alert('PIN मिलेन वा इन्टरनेट छैन'));
+ <input id="pin" type="password" placeholder="PIN / Password"><button id="go">Login</button>`;
+ $('go').onclick=()=>A.signInWithEmailAndPassword(auth,$('who').value+'@hb.local',$('pin').value).catch(e=>alert(e.code));
 }
 
 const rows=(b,d)=>Object.entries(data[b]?.[d]?.e||{}).sort((x,y)=>x[1].ts-y[1].ts);
