@@ -386,4 +386,41 @@ auth.onAuthStateChanged(u=>{
 document.addEventListener('click',e=>{if(e.target.closest('[data-a=out]'))auth.signOut()});
 setInterval(()=>{push();if(redraw&&role&&!$('modal').innerHTML&&!/INPUT|SELECT/.test(document.activeElement.tagName)){redraw=false;render()}},1500);
 })();
-</script></body></html>
+</script><style>
+.item.al1{background:#ffe1e1!important;border-left:5px solid #d00}.item.al2{background:#fff3c4!important;border-left:5px solid #e9a100}
+.note{margin:8px 10px;padding:10px;border-radius:12px;background:#ffe1e1;border:2px solid #d00}
+</style>
+<script>
+const ago=n=>new Date(Date.parse(today())-n*864e5).toISOString().slice(0,10);
+function check(i){
+ const byDay={};
+ S.orders.filter(o=>o.br==br&&o.d>=ago(30)).forEach(o=>o.items.filter(x=>x.n==i.n).forEach(x=>byDay[o.d]=(byDay[o.d]||0)+x.q));
+ const d=Object.keys(byDay).sort();
+ if(d.length<2)return{i,lv:0};
+ const gap=Math.max(1,Math.round((Date.parse(d.at(-1))-Date.parse(d[0]))/864e5/(d.length-1)));
+ const since=Math.round((Date.parse(today())-Date.parse(d.at(-1)))/864e5);
+ const need=Math.ceil(d.reduce((s,k)=>s+byDay[k],0)/d.length*4)/4;
+ return{i,need,gap,since,lv:since>=gap?1:since==gap-1?2:0};
+}
+function alerts(){
+ if(tab>1)return;
+ const list=S.items.map(check).filter(a=>a.lv).sort((a,b)=>a.lv-b.lv);
+ list.forEach(a=>document.querySelector(`[data-a="${tab?'o':'q'}"][data-id="${a.i.id}"]`)?.closest('.item')?.classList.add('al'+a.lv));
+ if(!list.length)return;
+ document.querySelector('.tabs').insertAdjacentHTML('afterend',`<div class="note"><b>⚠️ ${list.length} सामान अर्डर गर्ने बेला भयो</b>${list.map(a=>`<br>${a.lv==1?'🔴 आज':'🟡 भोलि'} ${esc(a.i.n)}: ${a.need} ${esc(a.i.u)} <small>(हरेक ${a.gap} दिनमा, पछिल्लो ${a.since} दिन अघि)</small>`).join('')}<button class="wide green" data-al>🛒 सबै अर्डरमा थप्ने</button></div>`);
+}
+const r7=render;render=()=>{r7();alerts()};
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-al]'))return;
+ S.items.map(check).filter(a=>a.lv).forEach(a=>cart()[a.i.id]=a.need);tab=1;store();render();scrollTo(0,0);
+});
+if(role)render();
+</script></body></<script>
+function forecast(){
+ if(tab!=1)return;
+ const l=S.items.map(check).filter(a=>a.gap).map(a=>({...a,left:a.gap-a.since})).sort((a,b)=>a.left-b.left);
+ document.querySelector('.tabs').insertAdjacentHTML('afterend',`<div class="note" style="background:#fff;border-color:#e9a100"><b>📅 कुन सामान कहिले सकिन्छ</b>${l.map(a=>`<br>${a.left<=0?'🔴 आज':a.left==1?'🟡 भोलि':'🟢 '+a.left+' दिनमा'}: ${esc(a.i.n)}`).join('')||'<br>सामान दुई फरक दिन अर्डर भएपछि यहाँ देखिन्छ।'}</div>`);
+}
+const r8=render;render=()=>{r8();forecast()};
+if(role)render();
+</script>html>
