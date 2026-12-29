@@ -298,4 +298,29 @@ input,select,.r2 label input{font-size:16px!important}
 <script>
 document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+</script><style>.ck .r2>b,.ck [data-cr]{display:none}</style>
+<script>
+if(!S.ckv){
+ [['Burger Bun','बर्गर बन Burger Bun','pkt (6 pcs)'],['Roti','रोटी Roti','pkt (30 pcs)'],['Pizza','पिज्जा डो Pizza Dough','kg'],['Ketchup','टोमाटो केचप Ketchup','gallon (5 kg)'],['Garlic','गार्लिक पेस्ट Garlic Paste','dabba']].forEach(([key,n,u],k)=>{
+  let i=S.items.find(i=>i.c==0&&i.n.includes(key));if(!i)S.items.push(i={id:'ck'+k,c:0});Object.assign(i,{n,u,r:0});
+ });
+ S.items.filter(i=>i.c==0).forEach(i=>{i.r=0;['bc','ks'].forEach(b=>delete S.days[b+'|'+today()]?.r[i.id])});
+ S.ckv=1;store();
+}
+function ck(){
+ document.querySelectorAll('.item').forEach(el=>{
+  const inp=el.querySelector('input[data-in=rate]');if(!inp)return;
+  const i=S.items.find(i=>i.id==inp.dataset.id);
+  if(role=='owner')el.querySelector('.row>span').insertAdjacentHTML('beforeend',`<button data-unit="${i.id}">✏️ एकाइ</button>`);
+  if(i.c==0){el.classList.add('ck');inp.parentElement.textContent='मात्रा: '+i.u}
+ });
+}
+const r6=render;render=()=>{r6();ck()};
+document.addEventListener('click',e=>{
+ const u=e.target.closest('[data-unit]');
+ if(u){const i=S.items.find(i=>i.id==u.dataset.unit),v=prompt('के मा कति राख्ने? (जस्तै: kg, pkt (6 pcs), gallon (5 kg))',i.u);if(v&&v.trim()){i.u=v.trim();store();render()}return}
+ const b=e.target.closest('[data-a=q],[data-a=o]');if(!b)return;
+ const {a,id,d}=b.dataset,i=S.items.find(i=>i.id==id);if(!['kg','ltr'].includes(i.u))return;
+ e.stopPropagation();setQty(a,id,Math.max(0,((a=='o'?cart():day().q)[id]||0)+d*.25));store();render();
+},true);
 </script></body></html>
