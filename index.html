@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{
  if(a=='next')S.orders.find(o=>o.id==id).st++;
  if(a=='copy'){
   const x=day(),used=S.items.filter(i=>x.q[i.id]).map(i=>`• ${i.n}: ${x.q[i.id]} ${i.u} × ${x.r[i.id]??i.r} = ${rs(x.q[i.id]*(x.r[i.id]??i.r))}`),low=S.items.filter(i=>x.low[i.id]).map(i=>i.n);
-  send(`🍔 HELLO BURGER CAFE\n${B[br]}\n${bsDate(date)} (${eng(date)})\n\nसुरुको नगद Opening: ${rs(opening(date))}\nCash: ${rs(+x.cash||0)}\nQR: ${rs(+x.qr||0)}\nOnline: ${rs(+x.online||0)}\nजम्मा बिक्री Total: ${rs(sales(x))}\n\nखर्च Expenses:\n${used.join('\n')}\nजम्मा खर्च: ${rs(spent(x))}\n\n⚠️ सकिन लाग्यो: ${low.join(', ')||'छैन'}\nNet Closing Cash: ${rs(net())}`);
+  send(`🍔 HELLO BURGER CAFE\n${B[br]}\n${bsDate(date)} (${eng(date)})\n\nसुरुको नगद Opening: ${rs(opening(date))}\nCash: ${rs(+x.cash||0)}\nQR: ${rs(+x.qr||0)}\nOnline: ${rs(+x.online||0)} (Nep ${rs(+x.nep||0)}, JaldiMai ${rs(+x.jaldi||0)})\nजम्मा बिक्री Total: ${rs(sales(x))}\n\nखर्च Expenses:\n${used.join('\n')}\nजम्मा खर्च: ${rs(spent(x))}\n\n⚠️ सकिन लाग्यो: ${low.join(', ')||'छैन'}\nNet Closing Cash: ${rs(net())}`);
  }
  if(a=='send'){
   const items=picked();if(!items.length)return alert('परिमाण हाल्नुस्');
