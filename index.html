@@ -291,4 +291,11 @@ document.addEventListener('click',e=>{
   (S.ud||=[]).push({id:String(Date.now()),br,d:date,shop:CATS[i.c],item:`${i.n} ${q} ${i.u}`,amt:q*rate(i)});edit().q[id]=0}
  store();render();
 });
+</script><style>
+html,body{touch-action:pan-x pan-y}
+input,select,.r2 label input{font-size:16px!important}
+</style>
+<script>
+document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 </script></body></html>
