@@ -323,4 +323,67 @@ document.addEventListener('click',e=>{
  const {a,id,d}=b.dataset,i=S.items.find(i=>i.id==id);if(!['kg','ltr'].includes(i.u))return;
  e.stopPropagation();setQty(a,id,Math.max(0,((a=='o'?cart():day().q)[id]||0)+d*.25));store();render();
 },true);
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(()=>{
+const app=firebase.initializeApp({apiKey:'AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA',authDomain:'hello-burger-system.firebaseapp.com',projectId:'hello-burger-system',appId:'1:328980664146:web:1a2a98a30d835ca70af48b'},'khata');
+const auth=app.auth(),db=app.firestore();
+db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+const NAMES={owner:'Owner',ks:'कृषिथोक',bc:'भगवान चोक'};
+let subs=[],ready={},remote={},base={},redraw=false;
+try{base=JSON.parse(localStorage.getItem('hbsync'))||{}}catch(e){}
+const norm=v=>JSON.stringify(v,(k,x)=>x&&typeof x=='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
+const keep=()=>localStorage.setItem('hbsync',JSON.stringify(base));
+const mine=()=>role=='owner'?['bc','ks']:[role];
+function local(p){
+ if(p=='config')return{items:S.items,cats:S.cats};
+ const [a,,c]=p.split('/');
+ if(a=='shared')return S.orders.find(o=>o.id==c);
+ const d=S.days[a+'|'+c],ud=(S.ud||[]).filter(u=>u.br==a&&u.d==c);
+ return d||ud.length?{day:d||null,ud}:undefined;
+}
+function apply(p,v){
+ if(p=='config'){S.items=v.items;S.cats=v.cats;CATS.splice(0,CATS.length,...v.cats);return}
+ const [a,,c]=p.split('/');
+ if(a=='shared'){S.orders=S.orders.filter(o=>o.id!=c).concat(v).sort((x,y)=>y.id-x.id);return}
+ if(v.day)S.days[a+'|'+c]=v.day;
+ S.ud=(S.ud||[]).filter(u=>!(u.br==a&&u.d==c)).concat(v.ud||[]);
+}
+function got(p,v){
+ const r=remote[p]=norm(v),l=local(p),n=l&&norm(l);
+ if(l===undefined||!(p in base)||n==base[p]){if(n!=r){apply(p,v);store();redraw=true}base[p]=r;keep()}
+}
+function push(){
+ if(!role)return;
+ const s=new Set(role=='owner'?['config']:[]);
+ mine().forEach(b=>{Object.keys(S.days).filter(k=>k.startsWith(b+'|')).forEach(k=>s.add(b+'/days/'+k.split('|')[1]));(S.ud||[]).filter(u=>u.br==b).forEach(u=>s.add(b+'/days/'+u.d))});
+ S.orders.forEach(o=>s.add('shared/orders/'+o.id));
+ s.forEach(p=>{
+  const g=p=='config'?p:p.split('/')[0],l=local(p);if(!ready[g]||!l)return;
+  const n=norm(l);if(n==remote[p])return;
+  remote[p]=base[p]=n;keep();
+  db.doc('bm_khata/'+p).set(JSON.parse(n)).catch(e=>{delete base[p];keep();alert('Sync भएन: '+e.code)});
+ });
+}
+function watch(g,q,f){subs.push(q.onSnapshot({includeMetadataChanges:true},s=>{f(s);if(!s.metadata.fromCache)ready[g]=true},e=>alert('Sync भएन: '+e.code)))}
+login=()=>{
+ $('app').innerHTML='';
+ $('modal').innerHTML=`<div class="modal"><form id="lf"><h2>🍔 Hello Burger Login</h2><select id="who">${Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="pw" type="password" inputmode="numeric" placeholder="६ अंकको password"><button class="green">खोल्नुहोस्</button></form></div>`;
+ $('lf').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('who').value+'@hb.local',$('pw').value).catch(()=>alert('Password मिलेन वा internet छैन'))};
+};
+settings=()=>alert('Password Firebase को Authentication बाट बदलिन्छ');
+auth.onAuthStateChanged(u=>{
+ subs.forEach(f=>f());subs=[];ready={};remote={};
+ const r=u&&u.email.split('@')[0];
+ if(!NAMES[r]){role=null;if(u)auth.signOut();return login()}
+ role=r;if(r!='owner')br=r;date=today();tab=0;$('modal').innerHTML='';render();
+ watch('config',db.doc('bm_khata/config'),s=>s.exists&&got('config',s.data()));
+ mine().forEach(b=>watch(b,db.collection(`bm_khata/${b}/days`),s=>s.forEach(d=>got(`${b}/days/${d.id}`,d.data()))));
+ watch('shared',db.collection('bm_khata/shared/orders'),s=>s.forEach(d=>got('shared/orders/'+d.id,d.data())));
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-a=out]'))auth.signOut()});
+setInterval(()=>{push();if(redraw&&role&&!$('modal').innerHTML&&!/INPUT|SELECT/.test(document.activeElement.tagName)){redraw=false;render()}},1500);
+})();
 </script></body></html>
