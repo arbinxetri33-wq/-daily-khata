@@ -220,4 +220,18 @@ function fit(){
 const prevRender=render;render=()=>{prevRender();fit()};
 const im=new Image();im.onload=()=>{hasM=true;document.body.insertAdjacentHTML('beforeend',`<div id="foot" style="${sp(880,1906,288,232,94)}"></div>`);if(role)render()};
 im.onerror=()=>{$('nav').style.right='8px'};im.src=M;
+</script><style>.grid label:nth-child(4)::before{content:"🛵"}.grid label:nth-child(5)::before{content:"🚀"}.grid label:nth-child(6)::before{content:"🌐"}</style>
+<script>
+function apps(){
+ const i=document.querySelector('.grid [data-in=online]');if(!i)return;
+ const x=day(),f=(k,l,v)=>`<label>${l}<input type="number" inputmode="decimal" data-in="${k}" value="${v??''}" placeholder="0"></label>`;
+ const old=x.nep==null&&x.jaldi==null&&x.oth==null?x.online:x.oth;
+ i.parentElement.outerHTML=f('nep','Nep Meals',x.nep)+f('jaldi','JaldiMai',x.jaldi)+f('oth','अरु Online',old);
+}
+const r3=render;render=()=>{r3();apps()};
+document.addEventListener('input',e=>{
+ const k=e.target.dataset.in;if(!['nep','jaldi','oth'].includes(k))return;
+ const x=edit();if(x.oth==null)x.oth=+document.querySelector('[data-in=oth]').value||0;
+ x.online=(+x.nep||0)+(+x.jaldi||0)+x.oth;store();live();
+});
 </script></body></html>
