@@ -72,7 +72,7 @@ function closing(){
  <div class="red"><div class="row">कुल बिक्री<span id="ts2">${rs(sales(x))}</span></div><div class="row">कुल खर्च<span id="te">${rs(spent(x))}</span></div><div class="row">Net Closing Cash<span id="tn">${rs(net())}</span></div></div>
  <button class="wide green" data-a="copy">📋 Copy Summary for WhatsApp</button>`;
 }
-const orderTab=()=>`<h2>सामान अर्डर Smart Order</h2>${S.items.filter(i=>i.c<5).map(i=>card(i,'o',i.r,cart()[i.id])).join('')}
+const orderTab=()=>`<h2>सामान अर्डर Smart Order</h2>${S.items.filter(i=>i.c!=5).map(i=>card(i,'o',i.r,cart()[i.id])).join('')}
 <button class="wide green" data-a="send">📤 Send Order to Kitchen (WhatsApp)</button>
 <div class="red bar row"><span id="oc">${picked().length} सामान</span><b id="og">${rs(total(picked()))}</b></div>`;
 function kitchen(){
@@ -253,6 +253,42 @@ document.addEventListener('click',e=>{
   S.ud.push({id:String(Date.now()),br,d:date,shop,item,amt})}
  if(u=='off'){if(!confirm('यो उधारो रद्द गर्ने?'))return;S.ud.find(x=>x.id==id).off=role}
  if(u=='pay'){if(role!='owner'||!confirm(id+' को सबै बाकी तिरियो?'))return;S.ud.filter(x=>x.br==br&&x.shop==id&&!x.off).forEach(x=>x.paid||=today())}
+ store();render();
+});
+</script><style>
+#us,#ui,#ua,[data-u=add]{display:none!important}
+.item.c{grid-template-columns:42px minmax(0,1fr) 62px 88px 46px;margin:0;padding:5px 2px;gap:0 2px}.r2>b{font-size:11px}
+.cat{margin:8px 6px;border:2px solid;border-radius:12px;overflow:hidden;background:#fff}
+.cat>h2{margin:0!important;padding:6px 10px;font-size:14px}
+</style>
+<script>
+if(!S.cats){
+ S.items.forEach(i=>{const n=i.n;i.c=i.c==0?(/Cabbage|Onion|Tomato/.test(n)?2:1):i.c==1?3:i.c==2?(/Bread/.test(n)?4:0):i.c==5?5:6});
+ S.items.push({id:'maida',c:4,n:'मैदा Maida',u:'kg',r:80},{id:'egg',c:4,n:'अण्डा Egg',u:'crate',r:520});
+ S.cats=['🏭 Central Kitchen','🥛 Dairy (डेरी)','🥬 Vegetable (तरकारी)','🍗 Meat (मासु)','🛒 Kirana (किराना)','🍛 Staff Khaja & Other','🏬 Mart / Frozen & Packaging'];store();
+}
+CATS.splice(0,CATS.length,...S.cats);
+const COL=['#0891b2','#ca8a04','#16a34a','#dc2626','#ea580c','#7c3aed','#4f46e5'];
+function boxes(){
+ if(tab!=0)return;
+ document.querySelectorAll('#app h2[style^="color"]').forEach((h,n)=>{
+  const d=document.createElement('div'),c=COL[n%7];d.className='cat';d.style.borderColor=c;
+  h.before(d);let x=h.nextElementSibling;d.append(h);h.style.cssText=`color:${c};background:${c}1a`;
+  while(x&&x.tagName!='H2'&&!x.classList.contains('red')){const nx=x.nextElementSibling;d.append(x);x=nx}
+ });
+ document.querySelectorAll('.item.c .r1>span').forEach(s=>s.insertAdjacentHTML('beforeend',`<button data-cr="${s.querySelector('[data-a=low]').dataset.id}">🧾 उधारो</button>`));
+ if(role=='owner')[...document.querySelectorAll('.cat')].pop()?.insertAdjacentHTML('afterend','<button class="wide" data-cr="newcat">➕ नयाँ Category थप्ने</button>');
+ const box=$('us')?.parentElement;if(!box)return;
+ const l=S.ud.filter(u=>u.br==br&&!u.paid),sum=l.filter(u=>!u.off).reduce((a,u)=>a+u.amt,0);
+ box.innerHTML=(l.map(u=>`<div class="item row"><span style="${u.off?'text-decoration:line-through;color:red':''}">${esc(u.item)}<br><small>${bsDate(u.d)}${u.off?' • रद्द: '+u.off:''}</small></span><b>${rs(u.amt)}</b>${u.off?'':`<button data-u="off" data-id="${u.id}">✕</button>`}</div>`).join('')||'<p>उधारो बाकी छैन</p>')+`<div class="item row"><b>जम्मा बाकी</b><b>${rs(sum)}</b></div>${role=='owner'&&sum?'<button class="green" style="width:100%" data-cr="payall">✅ सबै तिरियो</button>':''}`;
+}
+const r5=render;render=()=>{r5();boxes()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-cr]');if(!b)return;const id=b.dataset.cr;
+ if(id=='newcat'){const n=prompt('Category को नाम');if(!n)return;CATS.push(n);S.cats=[...CATS]}
+ else if(id=='payall'){if(!confirm('सबै उधारो तिरियो?'))return;S.ud.filter(u=>u.br==br&&!u.off).forEach(u=>u.paid||=today())}
+ else{const i=S.items.find(i=>i.id==id),q=day().q[id];if(!q)return alert('पहिले + थिचेर परिमाण हाल्नुस्');
+  (S.ud||=[]).push({id:String(Date.now()),br,d:date,shop:CATS[i.c],item:`${i.n} ${q} ${i.u}`,amt:q*rate(i)});edit().q[id]=0}
  store();render();
 });
 </script></body></html>
