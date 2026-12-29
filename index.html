@@ -234,4 +234,25 @@ document.addEventListener('input',e=>{
  const x=edit();if(x.oth==null)x.oth=+document.querySelector('[data-in=oth]').value||0;
  x.online=(+x.nep||0)+(+x.jaldi||0)+x.oth;store();live();
 });
+</script><script>
+function udharo(){
+ const end=document.querySelector('#app .red:not(.bar)');if(tab!=0||!end)return;
+ const all=(S.ud||=[]).filter(u=>u.br==br),due={};
+ all.filter(u=>!u.off&&!u.paid).forEach(u=>due[u.shop]=(due[u.shop]||0)+u.amt);
+ const line=u=>`<div class="item row"><span style="${u.off?'text-decoration:line-through;color:red':''}">${esc(u.shop)} • ${esc(u.item)}<br><small>${rs(u.amt)}${u.off?' (रद्द: '+u.off+')':''}</small></span>${u.off||u.paid?'':`<button data-u="off" data-id="${u.id}">✕</button>`}</div>`;
+ end.insertAdjacentHTML('beforebegin',`<h2 class="sh">🧾 उधारो सामान</h2><div style="margin:0 10px;padding:8px;background:#fff">
+ <input id="us" placeholder="पसलको नाम"><input id="ui" placeholder="सामान र परिमाण"><input id="ua" type="number" inputmode="decimal" placeholder="रकम Rs."><button class="green" style="width:100%" data-u="add">➕ उधारो थप्ने</button>
+ ${all.filter(u=>u.d==date).map(line).join('')}<h2>तिर्न बाकी</h2>
+ ${Object.entries(due).map(([s,a])=>`<div class="item row"><b>${esc(s)}</b><b>${rs(a)}</b>${role=='owner'?`<button data-u="pay" data-id="${esc(s)}">तिरियो</button>`:''}</div>`).join('')||'<p>बाकी छैन</p>'}</div>`);
+}
+const r4=render;render=()=>{r4();udharo()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-u]');if(!b)return;const {u,id}=b.dataset;
+ if(u=='add'){const shop=$('us').value.trim(),item=$('ui').value.trim(),amt=+$('ua').value;
+  if(!shop||!item||!(amt>0))return alert('पसल, सामान र रकम हाल्नुस्');
+  S.ud.push({id:String(Date.now()),br,d:date,shop,item,amt})}
+ if(u=='off'){if(!confirm('यो उधारो रद्द गर्ने?'))return;S.ud.find(x=>x.id==id).off=role}
+ if(u=='pay'){if(role!='owner'||!confirm(id+' को सबै बाकी तिरियो?'))return;S.ud.filter(x=>x.br==br&&x.shop==id&&!x.off).forEach(x=>x.paid||=today())}
+ store();render();
+});
 </script></body></html>
