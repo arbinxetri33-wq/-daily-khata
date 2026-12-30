@@ -669,4 +669,30 @@ Closing Cash: ${rs(net())}${diff==null?'':`\nगनेको: ${rs(x.count)}\n${
 if(role)render();
 })();
 </script>
+ <script>
+(()=>{
+const mon=d=>bsDate(d).split(',')[0].split(' ').slice(1).join(' ')||d.slice(0,7);
+const ud=()=>S.orders.filter(o=>o.br==br&&o.items&&mon(o.d)==mon(date)).flatMap(o=>o.items.filter(i=>i.pay=='u').map(i=>({i,d:o.d})));
+const sum=a=>a.reduce((s,x)=>s+x.i.q*x.i.r,0);
+const wo=window.open.bind(window);
+window.open=(u,...a)=>{const keep={...(S.pm||={})[br]},r=wo(u,...a);S.pm[br]=keep;return r};
+const prev=render;render=()=>{
+ prev();
+ const end=document.querySelector('#app .red:not(.bar)');if(tab!=0||!end)return;
+ new Set([...document.querySelectorAll('[data-pay]')].map(b=>b.parentElement)).forEach(r=>{r.previousElementSibling.remove();r.remove()});
+ const a=ud(),due=a.filter(x=>!x.i.paid),days=[...new Set(a.map(x=>x.d))].sort().reverse();
+ end.insertAdjacentHTML('beforebegin',`<div class="note" style="background:#fff;border-color:#b32d25"><b>📒 ${mon(date)} को उधारो खाता</b>
+ ${days.map(d=>{const l=a.filter(x=>x.d==d);return `<details ${d==date?'open':''}><summary>${d==today()?'आज • ':d==ago(1)?'हिजो • ':''}${bsDate(d)} <b>${rs(sum(l))}</b></summary>${l.map(x=>`<div class="row"><span>${esc(x.i.n)} × ${x.i.q} ${esc(x.i.u)}${x.i.paid?' ✅':''}</span><span>${rs(x.i.q*x.i.r)}</span></div>`).join('')}</details>`}).join('')||'<p>उधारो छैन</p>'}
+ <div class="row"><b>महिनाको जम्मा</b><b>${rs(sum(a))}</b></div><div class="row"><b>तिर्न बाकी</b><b>${rs(sum(due))}</b></div>
+ ${due.length?`<button class="wide" data-mp="g">गल्लाबाट महिनाको तिर्‍यो</button>${role=='owner'?'<button class="wide green" data-mp="w">Owner ले महिनाको तिर्‍यो</button>':''}`:''}</div>`);
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mp]');if(!b)return;
+ const due=ud().filter(x=>!x.i.paid);
+ if(!confirm(`${mon(date)} को ${rs(sum(due))} तिरेको पक्का हो?`))return;
+ due.forEach(x=>{x.i.paid=today();x.i.from=b.dataset.mp});store();render();
+});
+if(role)render();
+})();
+</script>
 </body></html>
