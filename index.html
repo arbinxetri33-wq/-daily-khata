@@ -475,4 +475,28 @@ if(role)render();
 </script><script>
 window.onerror=(m,s,l)=>alert('Error: '+m+' | line '+l);
 document.addEventListener('click',e=>{if(e.target.closest('[data-s=adv]'))alert('थिचियो')},true);
-</script></body></html>
+</script>
+ <script>
+(()=>{
+const msg=()=>{const c=day().count;if(c==null)return'';const d=Math.round((c-net())*100)/100;return d==0?'✅ हिसाब मिल्यो':d<0?'🔴 पैसा कम: '+rs(-d):'🟡 पैसा बढी: '+rs(d)};
+const old=opening;
+opening=d=>{const x=day(d),p=Object.keys(S.days).filter(k=>k.startsWith(br+'|')&&k<br+'|'+d).sort().pop();return x.open==null&&p&&S.days[p].count!=null?S.days[p].count:old(d)};
+const r9=render;render=()=>{r9();const end=document.querySelector('#app .red:not(.bar)');if(tab==0&&end)end.insertAdjacentHTML('afterend',`<div class="box" style="display:block"><b>💵 गल्लामा गनेको पैसा</b><input type="number" inputmode="decimal" data-in="count" value="${day().count??''}"><b id="cm">${msg()}</b></div>`)};
+document.addEventListener('input',e=>{if(e.target.dataset.in!='count')return;if(e.target.value==='')delete edit().count;store();$('cm').textContent=msg()});
+const wo=window.open.bind(window);
+window.open=(u,...a)=>wo(u.includes('Net%20Closing')&&msg()?u+encodeURIComponent('\nगनेको: '+rs(day().count)+'\n'+msg()):u,...a);
+const r10=render;render=()=>{r10();
+ if(role!='owner')return;
+ const b0=br,d0=date;let h='';
+ ['bc','ks'].forEach(b=>[ago(0),ago(1)].forEach(d=>{
+  br=b;date=d;const c=day().count;if(c==null)return;
+  const x=Math.round((c-net())*100)/100;
+  if(x)h+=`<br>${B[b]} • ${bsDate(d)}: ${x<0?'🔴 कम '+rs(-x):'🟡 बढी '+rs(x)}`;
+ }));
+ br=b0;date=d0;
+ if(h)document.querySelector('.tabs').insertAdjacentHTML('afterend',`<div class="note"><b>⚠️ हिसाब मिलेन</b>${h}</div>`);
+};
+if(role)render();
+})();
+</script>
+</body></html>
