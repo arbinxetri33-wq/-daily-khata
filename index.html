@@ -415,7 +415,7 @@ document.addEventListener('click',e=>{
  S.items.map(check).filter(a=>a.lv).forEach(a=>cart()[a.i.id]=a.need);tab=1;store();render();scrollTo(0,0);
 });
 if(role)render();
-</script></body></<script>
+</script><script>
 function forecast(){
  if(tab!=1)return;
  const l=S.items.map(check).filter(a=>a.gap).map(a=>({...a,left:a.gap-a.since})).sort((a,b)=>a.left-b.left);
@@ -423,4 +423,4 @@ function forecast(){
 }
 const r8=render;render=()=>{r8();forecast()};
 if(role)render();
-</script>html>
+</script></body></html>
