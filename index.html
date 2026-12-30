@@ -499,4 +499,48 @@ const r10=render;render=()=>{r10();
 if(role)render();
 })();
 </script>
+ <script>
+(()=>{
+const L=`🍄 mushroom च्याउ
+🥔 potato aalu आलु
+🧄 garlic लसुन
+🌶️ chilli chili खुर्सानी
+🥒 cucumber काँक्रो
+🥕 carrot गाजर
+🫑 capsicum भेडे
+🌽 corn मकै
+🍋 lemon कागती
+🥚 egg अण्डा
+🧀 cheese paneer पनिर चिज
+🐟 fish माछा
+🥓 bacon ham
+🍖 mutton buff pork मासु
+🍗 chicken चिकेन
+🍚 rice चामल
+🌾 flour maida atta मैदा पिठो
+🧂 salt नुन मसला masala
+🍬 sugar चिनी
+🛢️ oil तेल
+🫙 sauce ketchup mayo paste केचप
+🍜 noodle chowmein चाउमिन
+🫓 roti रोटी
+☕ coffee कफी
+🍵 tea चिया
+🥤 coke pepsi juice drink
+🍫 chocolate
+🍦 ice cream
+🥄 spoon चम्चा
+🛍️ bag झोला
+🧼 soap surf साबुन`.split('\n').map(l=>l.split(' '));
+const r11=render;render=()=>{r11();
+ document.querySelectorAll('.item.c').forEach(el=>{
+  const ic=el.querySelector('.ic'),n=el.querySelector('.r1>b')?.textContent.toLowerCase();
+  if(!ic||!n||ic.textContent!='🥫')return;
+  const f=L.find(([,...k])=>k.some(w=>n.includes(w)));
+  if(f)ic.textContent=f[0];
+ });
+};
+if(role)render();
+})();
+</script>
 </body></html>
