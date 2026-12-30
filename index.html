@@ -76,7 +76,7 @@ const orderTab=()=>`<h2>सामान अर्डर Smart Order</h2>${S.item
 <button class="wide green" data-a="send">📤 Send Order to Kitchen (WhatsApp)</button>
 <div class="red bar row"><span id="oc">${picked().length} सामान</span><b id="og">${rs(total(picked()))}</b></div>`;
 function kitchen(){
- const list=S.orders.filter(o=>filter=='all'||o.br==filter),sum={};
+ const list=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter)),sum={};
  list.filter(o=>o.st<2).forEach(o=>o.items.forEach(i=>{const s=sum[i.n]||={q:0,c:0,u:i.u};s.q+=i.q;s.c+=i.q*i.r}));
  return `<div class="row box">${[['all','सबै'],['bc','Bhagwan Chowk'],['ks','Krishithok']].map(([k,l])=>`<button data-a="filter" data-id="${k}" class="${filter==k?'on':''}">${l}</button>`).join('')}</div>
  <h2>जम्मा चाहिने सामान</h2>${Object.entries(sum).map(([n,s])=>`<div class="item row"><span>${esc(n)}</span><span>${s.q} ${esc(s.u)}</span><b>${rs(s.c)}</b></div>`).join('')}
@@ -394,7 +394,7 @@ setInterval(()=>{push();if(redraw&&role&&!$('modal').innerHTML&&!/INPUT|SELECT/.
 const ago=n=>new Date(Date.parse(today())-n*864e5).toISOString().slice(0,10);
 function check(i){
  const byDay={};
- S.orders.filter(o=>o.br==br&&o.d>=ago(30)).forEach(o=>o.items.filter(x=>x.n==i.n).forEach(x=>byDay[o.d]=(byDay[o.d]||0)+x.q));
+ S.orders.filter(o=>o.items&&o.br==br&&o.d>=ago(30))
  const d=Object.keys(byDay).sort();
  if(d.length<2)return{i,lv:0};
  const gap=Math.max(1,Math.round((Date.parse(d.at(-1))-Date.parse(d[0]))/864e5/(d.length-1)));
