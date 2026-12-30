@@ -423,4 +423,53 @@ function forecast(){
 }
 const r8=render;render=()=>{r8();forecast()};
 if(role)render();
+</script><style>.modal form{max-height:85vh;overflow:auto}#nav button{font-size:9px}</style>
+<script>
+(()=>{
+let staff=[],off;
+const fs=()=>firebase.app('khata').firestore(),P='bm_khata/private/staff';
+const month=d=>(bsDate(d)||'').split(',')[0].split(' ').slice(1).join(' ')||d.slice(0,7);
+const rows=()=>Object.entries(S.days).filter(([k])=>k.startsWith(br+'|')).flatMap(([k,x])=>(x.adv||[]).map(a=>({...a,d:k.split('|')[1]})));
+function show(){
+ const m=month(today()),all=rows().filter(a=>month(a.d)==m),sum=n=>all.filter(a=>!a.off&&a.name==n).reduce((s,a)=>s+a.amt,0);
+ const mineS=staff.filter(s=>s.br==br),names=[...new Set([...mineS.map(s=>s.name),...rows().map(a=>a.name)])];
+ $('modal').innerHTML=`<div class="modal"><form id="sf" onsubmit="return false"><h2>👥 Staff हिसाब</h2><b>${B[br]} • ${m}</b>
+ <input id="sn" list="sl" placeholder="Staff को नाम"><datalist id="sl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <input id="sa" type="number" inputmode="decimal" placeholder="रकम Rs.">
+ <select id="sfrom"><option value="galla">आजको गल्लाबाट</option><option value="owner">Owner ले दिएको</option></select>
+ <button type="button" class="green" data-s="adv">➕ पैसा लियो</button>
+ ${role=='owner'?`<h3>तलब र बाँकी</h3>${mineS.map(s=>`<p><b>${esc(s.name)}</b><br>तलब ${rs(s.salary)} − लियो ${rs(sum(s.name))} = <b>बाँकी ${rs(s.salary-sum(s.name))}</b></p>`).join('')||'<p>Staff थपिएको छैन</p>'}<button type="button" data-s="new">👤 Staff / तलब थप्ने</button>`:''}
+ <h3>यो महिना लिएको</h3>${all.sort((a,b)=>b.id-a.id).map(a=>`<p style="${a.off?'text-decoration:line-through;color:red':''}">${esc(a.name)} • ${rs(a.amt)} • ${a.from=='galla'?'गल्ला':'Owner'}<br><small>${bsDate(a.d)}${a.off?' • रद्द: '+a.off:''}</small> ${a.off?'':`<button type="button" data-s="off" data-id="${a.id}" data-d="${a.d}">✕</button>`}</p>`).join('')||'<p>छैन</p>'}
+ <button type="button" data-s="close">बन्द</button></form></div>`;
+}
+function galla(x){x.q.adv=(x.adv||[]).filter(a=>!a.off&&a.from=='galla').reduce((s,a)=>s+a.amt,0);x.r.adv=1}
+const prev=render;render=()=>{
+ if(!S.items.some(i=>i.id=='adv'))S.items.push({id:'adv',c:5,n:'Staff Advance',u:'Rs',r:1});
+ prev();document.querySelector('.item [data-id="adv"]')?.closest('.item').remove();
+};
+const b=document.createElement('button');b.innerHTML='👥<br>Staff';$('nav').append(b);
+b.onclick=()=>{
+ if(!role)return;
+ if(role=='owner'&&!off)off=fs().collection(P).onSnapshot(s=>{staff=[];s.forEach(d=>staff.push(d.data()));if($('sf'))show()},e=>alert('Staff: '+e.code));
+ show();
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-a=out]')){off&&off();off=null;staff=[]}
+ const t=e.target.closest('[data-s]');if(!t)return;const a=t.dataset.s;
+ if(a=='close'){$('modal').innerHTML='';render();return}
+ if(a=='new'){
+  const name=(prompt('Staff को नाम')||'').trim();if(!name)return;
+  const salary=+prompt(name+' को महिनाको तलब');if(!(salary>0))return;
+  fs().doc(P+'/'+br+'_'+name.replace(/[\/\s]+/g,'_')).set({name,br,salary}).catch(e=>alert('Save भएन: '+e.code));return;
+ }
+ if(a=='adv'){
+  const name=$('sn').value.trim(),amt=+$('sa').value,from=$('sfrom').value;
+  if(!name||!(amt>0))return alert('नाम र रकम हाल्नुस्');
+  const d=today(),x=S.days[br+'|'+d]||=day(d);(x.adv||=[]).push({id:String(Date.now()),name,amt,from});galla(x);
+ }
+ if(a=='off'){if(!confirm('रद्द गर्ने?'))return;const x=S.days[br+'|'+t.dataset.d];x.adv.find(v=>v.id==t.dataset.id).off=role;galla(x)}
+ store();render();show();
+});
+if(role)render();
+})();
 </script></body></html>
