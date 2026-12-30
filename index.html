@@ -40,7 +40,7 @@ const day=(d=date,b=br)=>S.days[b+'|'+d]||{q:{},r:{},low:{}};
 const edit=()=>S.days[br+'|'+date]||=day();
 const rate=i=>day().r[i.id]??i.r;
 const sales=x=>(+x.cash||0)+(+x.qr||0)+(+x.online||0);
-const spent=x=>S.items.reduce((s,i)=>s+(x.q[i.id]||0)*(x.r[i.id]??i.r),0);
+const spent=x=>window.newSpent?newSpent(x):S.items.reduce((s,i)=>s+(x.q[i.id]||0)*(x.r[i.id]??i.r),0);
 function opening(d){
  const x=day(d);if(x.open!=null)return x.open;
  const p=Object.keys(S.days).filter(k=>k.startsWith(br+'|')&&k<br+'|'+d).sort().pop();
@@ -539,6 +539,132 @@ const r11=render;render=()=>{r11();
   const f=L.find(([,...k])=>k.some(w=>n.includes(w)));
   if(f)ic.textContent=f[0];
  });
+};
+if(role)render();
+})();
+</script>
+ <script>
+(()=>{
+const START='2026-12-30';
+const all=b=>S.orders.filter(o=>o.br==b&&o.items).flatMap(o=>o.items.map((i,n)=>({...i,o,n,amt:i.q*i.r})));
+const sum=a=>a.reduce((s,i)=>s+i.amt,0);
+const cashOut=(b,d)=>sum(all(b).filter(i=>(i.pay=='c'&&i.o.d==d)||(i.from=='g'&&i.paid==d)));
+window.newSpent=x=>{
+ const k=Object.keys(S.days).find(k=>S.days[k]===x),[b,d]=(k||'|').split('|');
+ if(!k||d<START)return S.items.reduce((s,i)=>s+(x.q[i.id]||0)*(x.r[i.id]??i.r),0);
+ return (+x.q.adv||0)+cashOut(b,d);
+};
+const pm=()=>(S.pm||={})[br]||={};
+const line=i=>`<div class="item row"><span>${esc(i.n)} × ${i.q} ${esc(i.u)}<br><small>${bsDate(i.o.d)}</small></span><b>${rs(i.amt)}</b></div>`;
+function panel(){
+ const a=all(br),today_=a.filter(i=>i.o.d==date),c=today_.filter(i=>i.pay=='c'),u=today_.filter(i=>i.pay=='u'),due=a.filter(i=>i.pay=='u'&&!i.paid);
+ return `<div class="note" style="background:#fff;border-color:#e9a100"><b>💵 Cash मा लिएको: ${rs(sum(c))}</b>${c.map(line).join('')}
+ <b>🧾 आजको उधारो: ${rs(sum(u))}</b>${u.map(line).join('')}
+ <b>तिर्न बाकी उधारो: ${rs(sum(due))}</b>${due.map(i=>line(i)+`<div class="row"><button data-pay="g" data-o="${i.o.id}" data-n="${i.n}">गल्लाबाट तिर्‍यो</button>${role=='owner'?`<button data-pay="w" data-o="${i.o.id}" data-n="${i.n}">Owner ले तिर्‍यो</button>`:''}</div>`).join('')}</div>`;
+}
+const prev=render;render=()=>{
+ const mine=role=='owner'?['bc','ks']:[role];
+ S.orders.forEach(o=>o.items?.forEach(i=>[o.d,i.paid].forEach(d=>{if(d&&mine.includes(o.br))S.days[o.br+'|'+d]||={q:{},r:{},low:{}}})));
+ prev();
+ if(tab==1){
+  document.querySelectorAll('.item.c:not(.ck)').forEach(el=>{
+   if(!el.querySelector('[data-in=o]'))return;
+   const n=el.querySelector('.r1>b').textContent;
+   el.querySelector('.r1>span').insertAdjacentHTML('afterbegin',`<button data-pm="${esc(n)}">${pm()[n]?'🧾 उधारो':'💵 Cash'}</button>`);
+  });
+  const s=document.querySelector('[data-a=send]');
+  if(role=='owner')s.insertAdjacentHTML('beforebegin',`<div style="margin:8px 12px"><b>सामान कुन शाखाको?</b><select id="obr">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select></div>`);
+  s.insertAdjacentHTML('afterend',panel());
+  if($('obr'))$('obr').onchange=e=>{const old=cart();br=e.target.value;S.cart[br]={...old};S.cart[br=='bc'?'ks':'bc']={};store();render()};
+ }
+ if(tab==0){
+  document.querySelector('#app .red:not(.bar)').insertAdjacentHTML('beforebegin',panel());
+  const old=$('us')?.parentElement;
+  if(old&&!S.ud.some(u=>u.br==br&&!u.paid&&!u.off)){old.previousElementSibling.remove();old.remove()}
+  document.querySelectorAll('[data-cr]:not([data-cr=newcat]):not([data-cr=payall])').forEach(b=>b.remove());
+ }
+ if(tab==2){
+  const list=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter));
+  document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{
+   const o=list[k];if(!o)return;
+   const t=p=>rs(o.items.filter(i=>i.pay==p).reduce((s,i)=>s+i.q*i.r,0));
+   el.insertAdjacentHTML('beforeend',`<div>💵 Cash ${t('c')} • 🧾 उधारो ${t('u')}</div>${role=='owner'?`<select data-mv="${o.id}">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==o.br?'selected':''}>${v}</option>`).join('')}</select>`:''}`);
+  });
+ }
+};
+document.addEventListener('change',e=>{
+ const id=e.target.dataset.mv;if(!id)return;
+ S.orders.find(o=>o.id==id).br=e.target.value;store();render();
+});
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-pm]'),p=e.target.closest('[data-pay]');
+ if(m){pm()[m.dataset.pm]=!pm()[m.dataset.pm];store();render()}
+ if(p){
+  if(!confirm('तिरेको पक्का हो?'))return;
+  const i=S.orders.find(o=>o.id==p.dataset.o).items[p.dataset.n];
+  i.paid=today();i.from=p.dataset.pay;store();render();
+ }
+});
+const wo=window.open.bind(window);
+window.open=(u,...a)=>{
+ if(u.includes('Hello%20Burger%20Order')){
+  const o=S.orders[0];o.items.forEach(i=>i.pay=pm()[i.n]?'u':'c');
+  const part=(p,h)=>{const l=o.items.filter(i=>i.pay==p);return l.length?`\n\n${h}\n${l.map(i=>`• ${i.n}: ${i.q} ${i.u} × ${i.r} = ${rs(i.q*i.r)}`).join('\n')}\nजम्मा: ${rs(total(l))}`:''};
+  u='https://wa.me/?text='+encodeURIComponent(`📦 Hello Burger Order\n${B[o.br]}\n${bsDate(o.d)}${part('c','💵 Cash')}${part('u','🧾 उधारो')}\n\nकुल: ${rs(total(o.items))}`);
+  S.pm[br]={};
+ }else if(u.includes('Net%20Closing')){
+  const t=all(br).filter(i=>i.o.d==date);
+  u+=encodeURIComponent(`\nCash किनमेल: ${rs(cashOut(br,date))}\nआजको उधारो: ${rs(sum(t.filter(i=>i.pay=='u')))}`);
+ }
+ return wo(u,...a);
+};
+if(role)render();
+})();
+</script>
+ <script>
+(()=>{
+const buy=p=>S.orders.filter(o=>o.br==br&&o.d==date&&o.items).flatMap(o=>o.items).filter(i=>i.pay==p);
+const amt=a=>a.reduce((s,i)=>s+i.q*i.r,0);
+const adv=()=>+day().q.adv||0;
+const cost=()=>amt(buy('c'))+amt(buy('u'))+adv();
+const oldPaid=()=>spent(day())-amt(buy('c'))-adv();
+const rows=()=>[['💵 Cash सामान',amt(buy('c'))],['🧾 उधारो सामान',amt(buy('u'))],['👥 Staff advance',adv()],['उधारो तिरेको (गल्लाबाट)',oldPaid()],['गल्लाबाट गएको जम्मा',spent(day())]];
+const prev=render;render=()=>{
+ prev();
+ $('obr')?.parentElement.remove();
+ document.querySelectorAll('[data-mv]').forEach(e=>e.remove());
+ const te=$('te');if(tab!=0||!te)return;
+ te.textContent=rs(cost());
+ te.parentElement.insertAdjacentHTML('afterend',rows().map(([l,v])=>`<div class="row"><small>${l}</small><small>${rs(v)}</small></div>`).join(''));
+};
+const lv=live;live=()=>{lv();if($('te'))$('te').textContent=rs(cost())};
+const wo=window.open.bind(window);
+window.open=(u,...a)=>{
+ if(u.includes('Net%20Closing')){
+  const x=day(),list=p=>buy(p).map(i=>`• ${i.n}: ${i.q} ${i.u} = ${rs(i.q*i.r)}`).join('\n')||'छैन';
+  const low=S.items.filter(i=>x.low[i.id]).map(i=>i.n).join(', ')||'छैन';
+  const diff=x.count==null?null:Math.round((x.count-net())*100)/100;
+  const t=`🍔 HELLO BURGER CAFE\n${B[br]}\n${bsDate(date)} (${eng(date)})
+
+सुरुको नगद: ${rs(opening(date))}
+Cash बिक्री: ${rs(+x.cash||0)}
+QR: ${rs(+x.qr||0)}
+Online: ${rs(+x.online||0)}
+जम्मा बिक्री: ${rs(sales(x))}
+
+💵 Cash सामान:\n${list('c')}
+
+🧾 उधारो सामान:\n${list('u')}
+
+${rows().map(([l,v])=>`${l}: ${rs(v)}`).join('\n')}
+कुल खर्च: ${rs(cost())}
+
+Closing Cash: ${rs(net())}${diff==null?'':`\nगनेको: ${rs(x.count)}\n${diff==0?'✅ मिल्यो':diff<0?'🔴 कम '+rs(-diff):'🟡 बढी '+rs(diff)}`}
+⚠️ सकिन लाग्यो: ${low}`;
+  navigator.clipboard?.writeText(t).catch(()=>{});
+  u='https://wa.me/?text='+encodeURIComponent(t);
+ }
+ return wo(u,...a);
 };
 if(role)render();
 })();
