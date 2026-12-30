@@ -338,14 +338,14 @@ const norm=v=>JSON.stringify(v,(k,x)=>x&&typeof x=='object'&&!Array.isArray(x)?O
 const keep=()=>localStorage.setItem('hbsync',JSON.stringify(base));
 const mine=()=>role=='owner'?['bc','ks']:[role];
 function local(p){
- if(p=='config')return{items:S.items,cats:S.cats};
+  if(p=='config')return{items:S.items,cats:S.cats,staff:S.staff};
  const [a,,c]=p.split('/');
  if(a=='shared')return S.orders.find(o=>o.id==c);
  const d=S.days[a+'|'+c],ud=(S.ud||[]).filter(u=>u.br==a&&u.d==c);
  return d||ud.length?{day:d||null,ud}:undefined;
 }
 function apply(p,v){
- if(p=='config'){S.items=v.items;S.cats=v.cats;CATS.splice(0,CATS.length,...v.cats);return}
+  if(p=='config'){S.items=v.items;S.cats=v.cats;S.staff=v.staff;CATS.splice(0,CATS.length,...v.cats);return}
  const [a,,c]=p.split('/');
  if(a=='shared'){S.orders=S.orders.filter(o=>o.id!=c).concat(v).sort((x,y)=>y.id-x.id);return}
  if(v.day)S.days[a+'|'+c]=v.day;
@@ -432,9 +432,9 @@ const month=d=>(bsDate(d)||'').split(',')[0].split(' ').slice(1).join(' ')||d.sl
 const rows=()=>Object.entries(S.days).filter(([k])=>k.startsWith(br+'|')).flatMap(([k,x])=>(x.adv||[]).map(a=>({...a,d:k.split('|')[1]})));
 function show(){
  const m=month(today()),all=rows().filter(a=>month(a.d)==m),sum=n=>all.filter(a=>!a.off&&a.name==n).reduce((s,a)=>s+a.amt,0);
- const mineS=staff.filter(s=>s.br==br),names=[...new Set([...mineS.map(s=>s.name),...rows().map(a=>a.name)])];
+  const mineS=staff.filter(s=>s.br==br),names=(S.staff||[]).filter(s=>s.br==br).map(s=>s.name);
  $('modal').innerHTML=`<div class="modal"><form id="sf" onsubmit="return false"><h2>👥 Staff हिसाब</h2><b>${B[br]} • ${m}</b>
- <input id="sn" list="sl" placeholder="Staff को नाम"><datalist id="sl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <select id="sn"><option value="">Staff छान्नुस्</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
  <input id="sa" type="number" inputmode="decimal" placeholder="रकम Rs.">
  <select id="sfrom"><option value="galla">आजको गल्लाबाट</option><option value="owner">Owner ले दिएको</option></select>
  <button type="button" class="green" data-s="adv">➕ पैसा लियो</button>
@@ -450,7 +450,7 @@ const prev=render;render=()=>{
 const b=document.createElement('button');b.innerHTML='👥<br>Staff';$('nav').append(b);
 b.onclick=()=>{
  if(!role)return;
- if(role=='owner'&&!off)off=fs().collection(P).onSnapshot(s=>{staff=[];s.forEach(d=>staff.push(d.data()));if($('sf'))show()},e=>alert('Staff: '+e.code));
+  if(role=='owner'&&!off)off=fs().collection(P).onSnapshot(s=>{staff=[];s.forEach(d=>staff.push(d.data()));if(staff.length){S.staff=staff.map(({name,br})=>({name,br}));store()}if($('sf'))show()},e=>alert('Staff: '+e.code));
  show();
 };
 document.addEventListener('click',e=>{
