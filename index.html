@@ -625,7 +625,7 @@ const amt=a=>a.reduce((s,i)=>s+i.q*i.r,0);
 const adv=()=>+day().q.adv||0;
 const cost=()=>amt(buy('c'))+amt(buy('u'))+adv();
 const oldPaid=()=>window.paidOld?paidOld():spent(day())-amt(buy('c'))-adv();
-const rows=()=>[['💵 Cash सामान',amt(buy('c'))],['🧾 उधारो सामान',amt(buy('u'))],['👥 Staff advance',adv()],['उधारो तिरेको (गल्लाबाट)',oldPaid()],['गल्लाबाट गएको जम्मा'...(window.extraRows?extraRows():[]),
+const rows=()=>[['💵 Cash सामान',amt(buy('c'))],['🧾 उधारो सामान',amt(buy('u'))],['👥 Staff advance',adv()],['उधारो तिरेको (गल्लाबाट)',oldPaid()],...(window.extraRows?extraRows():[]),['गल्लाबाट गएको जम्मा',spent(day())]];
 const prev=render;render=()=>{
  prev();
  $('obr')?.parentElement.remove();
