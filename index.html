@@ -552,7 +552,7 @@ window.newSpent=x=>{
  return (+x.q.adv||0)+cashOut(b,d);
 };
 const pm=()=>(S.pm||={})[br]||={};
-const line=i=>`<div class="item row"><span>${esc(i.n)} × ${i.q} ${esc(i.u)}<br><small>${bsDate(i.o.d)}</small></span><b>${rs(i.amt)}</b></div>`;
+const line=i=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 4px;font-size:13px"><span>${esc(i.o.items[i.n].n)} × ${i.q} ${esc(i.u)}</span><b>${rs(i.amt)}</b></div>`;
 function panel(){
  const a=all(br),today_=a.filter(i=>i.o.d==date),c=today_.filter(i=>i.pay=='c'),u=today_.filter(i=>i.pay=='u'),due=a.filter(i=>i.pay=='u'&&!i.paid);
  return `<div class="note" style="background:#fff;border-color:#e9a100"><b>💵 Cash मा लिएको: ${rs(sum(c))}</b>${c.map(line).join('')}
