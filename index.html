@@ -879,4 +879,69 @@ document.addEventListener('click',e=>{
 if(role)render();
 })();
 </script>
+ <script>
+(()=>{
+const NEW='2027-01-01';
+check=function(i){
+ const day_={};
+ S.orders.filter(o=>o.items&&o.br==br&&o.d>=ago(30)).forEach(o=>o.items.filter(x=>x.n==i.n).forEach(x=>day_[o.d]=(day_[o.d]||0)+x.q));
+ const d=Object.keys(day_).sort();if(d.length<2)return{i,lv:0};
+ const gap=Math.max(1,Math.round((Date.parse(d.at(-1))-Date.parse(d[0]))/864e5/(d.length-1)));
+ const since=Math.round((Date.parse(today())-Date.parse(d.at(-1)))/864e5);
+ return{i,gap,since,need:Math.ceil(d.reduce((s,k)=>s+day_[k],0)/d.length*4)/4,lv:since>=gap?1:since==gap-1?2:0};
+};
+const own=()=>S.orders.forEach(o=>{if(o.d>=NEW)o.items?.forEach(i=>i.gal=o.br)});
+const catOf=n=>CATS[S.items.find(x=>x.n==n)?.c]||'अरु';
+const notes=t=>[...document.querySelectorAll('#app .note')].filter(n=>n.textContent.includes(t));
+const prev=render;render=()=>{
+ own();prev();
+ if(tab==0){
+  notes('Cash मा लिएको').forEach(n=>n.remove());
+  notes('अर्डर गर्ने बेला').forEach(n=>n.remove());
+  if(role!='owner')document.querySelectorAll('#app .cat, [data-cr=newcat]').forEach(e=>e.remove());
+  document.querySelectorAll('#app h2.sh').forEach(h=>{
+   if(role!='owner'&&h.textContent.includes('Stock Used'))h.remove();
+   if(!h.textContent.includes('उधारो सामान'))return;
+   const box=h.nextElementSibling;
+   box.querySelectorAll('.item').forEach(r=>{if(r.querySelector('[style*=line-through]'))r.remove()});
+   if(!(S.ud||[]).some(u=>u.br==br&&!u.paid&&!u.off)){box.remove();h.remove()}
+  });
+  const n=notes('उधारो खाता')[0];
+  if(n){
+   const m=d=>bsDate(d).split(',')[0].split(' ').slice(1).join(' '),sum={};
+   S.orders.filter(o=>o.br==br&&o.items&&m(o.d)==m(date)).forEach(o=>o.items.filter(i=>i.pay=='u'&&!i.paid).forEach(i=>{const c=catOf(i.n);sum[c]=(sum[c]||0)+i.q*i.r}));
+   const days=[...n.children].filter(c=>c.tagName=='DIV'&&!c.classList.contains('row'));
+   const box=document.createElement('details');box.innerHTML='<summary>दिन अनुसार हेर्ने</summary>';days.forEach(x=>box.append(x));
+   if(days.length)n.append(box);
+   n.querySelector('b').insertAdjacentHTML('afterend',Object.entries(sum).map(([c,v])=>`<div class="row"><span>${esc(c)}</span><b>${rs(v)}</b></div>`).join(''));
+   n.querySelectorAll('[data-mp]').forEach(b=>n.append(b));
+  }
+ }
+ if(tab==1){
+  notes('कुन सामान कहिले').forEach(n=>n.remove());
+  const s=document.querySelector('[data-a=send]');
+  s.textContent='📤 WhatsApp मा पठाउने';
+  s.insertAdjacentHTML('afterend','<button class="wide" data-central>🏭 Central Kitchen मा पठाउने</button>');
+ }
+ if(tab==2){
+  const l=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter));
+  document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{const o=l[k];if(o?.from)el.querySelector('b').textContent=B[o.from]+' को अर्डर • हिसाब: '+B[o.br]});
+ }
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-central]')){
+  const items=picked();if(!items.length)return alert('परिमाण हाल्नुस्');
+  items.forEach(i=>i.pay=(S.pm?.[br]||{})[i.n]?'u':'c');
+  S.orders.unshift({id:String(Date.now()),br,d:today(),st:0,items});S.cart[br]={};tab=2;store();render();
+ }
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a=next]');if(!b||role=='owner')return;
+ const o=S.orders.find(o=>o.id==b.dataset.id);if(!o)return;
+ const from=o.from||o.br;o.br=role;
+ if(from==role)delete o.from;else o.from=from;
+},true);
+if(role)render();
+})();
+</script>
 </body></html>
