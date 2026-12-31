@@ -80,7 +80,7 @@ function kitchen(){
  list.filter(o=>o.st<2).forEach(o=>o.items.forEach(i=>{const s=sum[i.n]||={q:0,c:0,u:i.u};s.q+=i.q;s.c+=i.q*i.r}));
  return `<div class="row box">${[['all','सबै'],['bc','Bhagwan Chowk'],['ks','Krishithok']].map(([k,l])=>`<button data-a="filter" data-id="${k}" class="${filter==k?'on':''}">${l}</button>`).join('')}</div>
  <h2>जम्मा चाहिने सामान</h2>${Object.entries(sum).map(([n,s])=>`<div class="item row"><span>${esc(n)}</span><span>${s.q} ${esc(s.u)}</span><b>${rs(s.c)}</b></div>`).join('')}
- <div class="red row"><span>कुल लागत</span><b>${rs(Object.values(sum).reduce((a,s)=>a+s.c,0))}</b></div><h2>आएका अर्डर</h2>
+ <h2>आएका अर्डर</h2>
  ${list.map(o=>`<div class="item"><b>${B[o.br]}</b><br><small>${bsDate(o.d)}</small><br>${o.items.map(i=>`${esc(i.n)} × ${i.q} ${esc(i.u)} = ${rs(i.q*i.r)}`).join('<br>')}<div class="row"><b>${['⏳ Pending','📦 Ready','🚚 Dispatched'][o.st]} | ${rs(total(o.items))}</b>${o.st<2?`<button data-a="next" data-id="${o.id}">${['Ready','Dispatched'][o.st]} ➜</button>`:''}</div></div>`).join('')}`;
 }
 function render(){
@@ -473,8 +473,6 @@ document.addEventListener('click',e=>{
 if(role)render();
 })();
 </script><script>
-window.onerror=(m,s,l)=>alert('Error: '+m+' | line '+l);
-document.addEventListener('click',e=>{if(e.target.closest('[data-s=adv]'))alert('थिचियो')},true);
 </script>
  <script>
 (()=>{
@@ -694,6 +692,7 @@ document.addEventListener('click',e=>{
 });
 if(role)render();
 })();
+  </script>
   <script>
 (function(){
   const KEY = 'khata_errors';
@@ -740,6 +739,5 @@ if(role)render();
   }
   show();
 })();
-</script>
 </script>
 </body></html>
