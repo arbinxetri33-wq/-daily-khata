@@ -694,5 +694,52 @@ document.addEventListener('click',e=>{
 });
 if(role)render();
 })();
+  <script>
+(function(){
+  const KEY = 'khata_errors';
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { return []; } };
+
+  window.khataError = function(msg, where){
+    const list = get();
+    list.push({ t: new Date().toLocaleString(), msg: String(msg), where: where || '' });
+    try { localStorage.setItem(KEY, JSON.stringify(list.slice(-20))); } catch(e) {}
+    show();
+  };
+
+  // हिसाब NaN वा गलत अंक भयो कि जाँच
+  window.khataCheck = function(value, name){
+    if (!Number.isFinite(value)) khataError('हिसाब बिग्रियो: ' + name + ' = ' + value);
+    return value;
+  };
+
+  window.onerror = (m, src, line, col) => khataError(m, 'line ' + line + ':' + col);
+  window.addEventListener('unhandledrejection', e => khataError(e.reason && e.reason.message || e.reason, 'promise'));
+
+  function show(){
+    if (!document.body) return document.addEventListener('DOMContentLoaded', show, { once:true });
+    const n = get().length;
+    let b = document.getElementById('errBtn');
+    if (!n) return b && b.remove();
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'errBtn';
+      b.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:99999;background:#c62828;color:#fff;border:0;border-radius:24px;padding:12px 16px;font-weight:bold';
+      b.onclick = copy;
+      document.body.appendChild(b);
+    }
+    b.textContent = '⚠️ ' + n + ' Error Copy';
+  }
+
+  function copy(){
+    const text = 'Daily Khata मा यो error आयो, ठीक गर्ने कोड देऊ:\n' +
+      get().map(e => e.t + ' | ' + e.msg + ' | ' + e.where).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      localStorage.removeItem(KEY);
+      show();
+    }).catch(() => prompt('यो copy गर्नुहोस्:', text));
+  }
+  show();
+})();
+</script>
 </script>
 </body></html>
