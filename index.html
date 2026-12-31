@@ -791,4 +791,30 @@ const r3=render;render=()=>{r3();if(tab!=2)return;
  document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{if(l[k]?.from)el.querySelector('b').textContent=B[l[k].from]+' लाई • कृषिथोक को हिसाब'});
 };
 </script>
+ <script>
+(()=>{
+const prev=render;
+render=()=>{
+  prev();
+  document.querySelectorAll('#app .note').forEach(n=>{
+    const h=n.querySelector(':scope>b')?.textContent||'';
+    if(h.includes('Cash मा लिएको')){
+      if(tab==1){n.remove();return}
+      [...n.children].forEach(c=>{
+        if(c.tagName=='B')c.style.display='block';
+        else c.remove();
+      });
+    }
+    if(h.includes('उधारो खाता')){
+      n.querySelectorAll('details').forEach(d=>{
+        const x=document.createElement('div');
+        x.innerHTML=d.querySelector('summary').innerHTML;
+        d.replaceWith(x);
+      });
+    }
+  });
+};
+if(role)render();
+})();
+</script>
 </body></html>
