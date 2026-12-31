@@ -765,7 +765,7 @@ const prev=render;render=()=>{
 const r2=render;render=()=>{
  S.orders.forEach(o=>o.items?.forEach(i=>{if(i.gal&&o.d>=K&&(role=='owner'||role==i.gal))S.days[i.gal+'|'+o.d]||={q:{},r:{},low:{}}}));
  r2();
- if(tab!=2)return;
+  return;
  const list=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter));
  document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{
   const o=list[k];if(!o||o.d<K)return;
