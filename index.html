@@ -780,4 +780,15 @@ document.addEventListener('click',e=>{
 if(role)render();
 })();
 </script>
+ <script>
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a=next]');if(!b||br!='ks')return;
+ const o=S.orders.find(o=>o.id==b.dataset.id);
+ if(o&&o.br!='ks'){o.from=o.br;o.br='ks'}
+},true);
+const r3=render;render=()=>{r3();if(tab!=2)return;
+ const l=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter));
+ document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{if(l[k]?.from)el.querySelector('b').textContent=B[l[k].from]+' लाई • कृषिथोक को हिसाब'});
+};
+</script>
 </body></html>
