@@ -624,8 +624,8 @@ const buy=p=>S.orders.filter(o=>o.br==br&&o.d==date&&o.items).flatMap(o=>o.items
 const amt=a=>a.reduce((s,i)=>s+i.q*i.r,0);
 const adv=()=>+day().q.adv||0;
 const cost=()=>amt(buy('c'))+amt(buy('u'))+adv();
-const oldPaid=()=>spent(day())-amt(buy('c'))-adv();
-const rows=()=>[['💵 Cash सामान',amt(buy('c'))],['🧾 उधारो सामान',amt(buy('u'))],['👥 Staff advance',adv()],['उधारो तिरेको (गल्लाबाट)',oldPaid()],['गल्लाबाट गएको जम्मा',spent(day())]];
+const oldPaid=()=>window.paidOld?paidOld():spent(day())-amt(buy('c'))-adv();
+const rows=()=>[['💵 Cash सामान',amt(buy('c'))],['🧾 उधारो सामान',amt(buy('u'))],['👥 Staff advance',adv()],['उधारो तिरेको (गल्लाबाट)',oldPaid()],['गल्लाबाट गएको जम्मा'...(window.extraRows?extraRows():[]),
 const prev=render;render=()=>{
  prev();
  $('obr')?.parentElement.remove();
@@ -737,6 +737,47 @@ if(role)render();
     }).catch(() => prompt('यो copy गर्नुहोस्:', text));
   }
   show();
+})();
+</script>
+ <script>
+(()=>{
+const S0='2026-12-30',K='2026-12-31';
+const all=()=>S.orders.filter(o=>o.items).flatMap(o=>o.items.map(i=>({...i,br:o.br,d:o.d})));
+const gal=(i,d)=>d>=K?i.gal||'ks':i.br;
+const sum=a=>a.reduce((s,i)=>s+i.q*i.r,0);
+const cash=(b,d)=>sum(all().filter(i=>i.pay=='c'&&i.d==d&&gal(i,d)==b));
+const paid=(b,d)=>sum(all().filter(i=>i.from=='g'&&i.paid==d&&gal(i,d)==b));
+const old=window.newSpent;
+window.newSpent=x=>{
+ const k=Object.keys(S.days).find(k=>S.days[k]===x),[b,d]=(k||'|').split('|');
+ return !k||d<S0?old(x):(+x.q.adv||0)+cash(b,d)+paid(b,d);
+};
+window.paidOld=()=>paid(br,date);
+window.extraRows=()=>{
+ if(date<K)return[];
+ const v=sum(all().filter(i=>i.br=='bc'&&i.gal!='bc'&&i.pay=='c'&&i.d==date));
+ return v?[[br=='ks'?'↳ Bhagwan को सामान (यहाँबाट)':'↳ कृषिथोकले तिरेको',v]]:[];
+};
+const prev=render;render=()=>{
+ if(role!='bc')all().forEach(i=>[i.pay=='c'&&i.d,i.from=='g'&&i.paid].forEach(d=>{if(d&&d>=K)S.days['ks|'+d]||={q:{},r:{},low:{}}}));
+ prev();
+};
+const r2=render;render=()=>{
+ S.orders.forEach(o=>o.items?.forEach(i=>{if(i.gal&&o.d>=K&&(role=='owner'||role==i.gal))S.days[i.gal+'|'+o.d]||={q:{},r:{},low:{}}}));
+ r2();
+ if(tab!=2)return;
+ const list=S.orders.filter(o=>o.items&&(filter=='all'||o.br==filter));
+ document.querySelectorAll('#app .item:not(.row)').forEach((el,k)=>{
+  const o=list[k];if(!o||o.d<K)return;
+  el.insertAdjacentHTML('beforeend',o.items.map((i,n)=>i.pay=='c'?`<button data-gal="${o.id}" data-n="${n}" style="font-size:12px;margin:2px">${esc(i.n)}: ${i.gal=='bc'?'भगवान चोक':'कृषिथोक'} गल्ला ⇄</button>`:'').join(''));
+ });
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-gal]');if(!b)return;
+ const i=S.orders.find(o=>o.id==b.dataset.gal).items[b.dataset.n];
+ i.gal=i.gal=='bc'?'ks':'bc';store();render();
+});
+if(role)render();
 })();
 </script>
 </body></html>
