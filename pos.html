@@ -68,7 +68,7 @@ function print(o){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!role)return;
  const d=b.dataset,a=d.a;
- if(d.add){cart[d.add]=(cart[d.add]||0)+1;return render()}
+  if(d.add){const k=d.add,now=Date.now(),dbl=window.lk==k&&now-window.lt<300;window.lk=dbl?'':k;window.lt=now;cart[k]=Math.max(0,(cart[k]||0)+(dbl?-2:1));return render()}
  if(d.q){cart[d.q]+=+d.d;return showCart()}
  if(d.print)return print(orders.find(o=>o.id==d.print));
  if(d.done)return ORD.doc(d.done).update({done:true}).catch(fail);
