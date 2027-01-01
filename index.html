@@ -921,5 +921,63 @@ render=function(){
 };
 })();
 </script>
+ <script>
+(()=>{
+const app=firebase.app('khata'),db=app.firestore(),mark=db.doc('bm_khata/shared/posSet/reset');
+let busy=false,off=null,open,gate;
+const proto=Object.getPrototypeOf(mark),set0=proto.set;
+const arm=()=>gate=new Promise(r=>open=r);arm();
+proto.set=function(...a){
+  if(!this.path.startsWith('bm_khata/')||this.path==mark.path)return set0.apply(this,a);
+  if(busy)return Promise.resolve();
+  if(!navigator.onLine)return set0.apply(this,a);
+  return gate.then(()=>busy?null:set0.apply(this,a));
+};
+const wipe=at=>{
+  busy=true;S.days={};S.orders=[];S.ud=[];S.cart={};store();
+  localStorage.removeItem('hbsync');localStorage.setItem('hbreset',at);location.reload();
+};
+app.auth().onAuthStateChanged(u=>{
+  if(off)off();off=null;arm();if(!u)return;
+  off=mark.onSnapshot({includeMetadataChanges:true},s=>{
+    if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+    const m=s.data();
+    if(m&&m.state=='clearing'){busy=true;return}
+    if(m&&m.state=='done'&&String(m.at)!=localStorage.getItem('hbreset'))return wipe(String(m.at));
+    busy=false;open();
+  });
+});
+async function reset(){
+  if(!navigator.onLine)return alert('Internet चाहिन्छ');
+  const paths=['bm_khata/ks/days','bm_khata/bc/days','bm_khata/shared/orders','bm_khata/shared/posOrders'];
+  try{
+    const docs=[];
+    for(const p of paths)(await db.collection(p).get({source:'server'})).forEach(d=>docs.push(d));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(docs.map(d=>({path:d.ref.path,data:d.data()})))],{type:'application/json'}));
+    a.download='khata-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+    if(prompt('Backup download भयो कि जाँच्नुस्। सबै हिसाब मेटाउन CLEAR लेख्नुस्')!='CLEAR')return;
+    const ks=prompt('कृषिथोक गल्लामा अहिले कति cash छ?','0'),bc=prompt('भगवान चोक गल्लामा कति cash छ?','0');
+    if(ks===null||bc===null||isNaN(ks)||isNaN(bc))return alert('रद्द भयो');
+    busy=true;
+    await mark.set({state:'clearing'});
+    const refs=docs.map(d=>d.ref).concat(db.doc('bm_khata/shared/posSet/bill_ks'),db.doc('bm_khata/shared/posSet/bill_bc'));
+    for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+    const b=db.batch();
+    [['ks',ks],['bc',bc]].forEach(([k,v])=>b.set(db.doc(`bm_khata/${k}/days/${today()}`),{day:{q:{},r:{},low:{},open:+v},ud:[]}));
+    await b.commit();
+    const at=String(Date.now());
+    await mark.set({state:'done',at});
+    alert('नयाँ हिसाब सुरु भयो');wipe(at);
+  }catch(e){busy=false;mark.set({state:'idle'}).catch(()=>{});alert('भएन: '+(e.code||e.message))}
+}
+const old=render;
+render=function(){
+  old();
+  if(role=='owner'&&tab==0)document.querySelector('#app').insertAdjacentHTML('beforeend','<button class="wide" data-reset style="background:#444;color:#fff">🔄 नयाँ हिसाब सुरु (सबै मेटाउने)</button>');
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-reset]'))reset()});
+})();
+</script>
 </body></html>
  
