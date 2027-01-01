@@ -4,23 +4,24 @@
 <title>Hello Burger POS</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1efee;color:#241210;font:15px system-ui,sans-serif;touch-action:pan-y}
-button,input,select{font:inherit;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:9px;background:#fff;color:inherit}
+button,select,input{font:inherit;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:9px;background:#fff;color:#241210}
 header{position:sticky;top:0;z-index:2;background:#b30d16;color:#fff;padding:8px;display:flex;gap:6px;align-items:center}header b{flex:1}
 #main{padding:6px 6px 90px}
-#grid{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}
-.it{position:relative;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column}
+#tb{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;touch-action:pan-x}#tb button{flex:none;font-weight:700}#tb .on{background:#b30d16;color:#fff}
+#grid{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}#grid.big{grid-template-columns:repeat(3,1fr);gap:7px}
+.it{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#fff;border-radius:10px}
 .it img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:28px}
-.it span,.it small{display:none}.q{position:absolute;top:2px;right:2px;background:#b30d16;color:#fff;border-radius:20px;padding:0 7px;font-weight:700}
-.big{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}.big span,.big small{display:block;padding:2px 4px;font-size:13px;line-height:1.25}.big small{color:#c2410c;font-weight:700;padding-bottom:5px}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#ffc928}.bar button{flex:1;border:0;border-radius:0;background:none;padding:18px;font-weight:700}
+.it em,.it span{display:none}.it em{font-style:normal;color:#ea580c;font-weight:700;font-size:13px;padding:4px 6px}
+.big .it em{display:block}.big .it span{display:block;text-align:center;font-weight:700;font-size:13px;padding:5px 3px 8px}
+.q{position:absolute;top:2px;right:2px;background:#b30d16;color:#fff;border-radius:20px;padding:0 7px}
+.sz{display:flex;gap:2px;padding:2px;margin-top:auto}.sz button{flex:1;padding:4px 0;border:0;border-radius:6px;background:#b30d16;color:#fff;font-size:11px;line-height:1.3}
+.sz small{display:none}.big .sz small{display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#795548}.bar button{flex:0 0 30%;border:0;border-radius:0;background:none;color:#fff;padding:18px;font-weight:700}.bar button+button{flex:1;background:#ffa000;color:#111}
 .row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}.card{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px}
 .full{width:100%;margin:5px 0}.go{background:#168a3a;color:#fff;border:0}
 #box{position:fixed;inset:0;z-index:5;background:#f1efee;overflow:auto;padding:14px}#box:empty{display:none}
 #rc{display:none}
 @media print{body>*{display:none!important}body{background:#fff}#rc{display:block!important;width:72mm;font:13px monospace;color:#000}@page{margin:3mm}}
- [data-a=admin]{display:none}
-.it[aria-label$="(S)"]::after{content:"S"}.it[aria-label$="(M)"]::after{content:"M"}.it[aria-label$="(L)"]::after{content:"L"}
-.it::after{position:absolute;left:2px;top:2px;background:#ffc928;border-radius:6px;padding:0 5px;font-weight:700}
 </style></head><body>
 <header id="head"></header><div id="main"></div><div class="bar" id="bar"></div><div id="box"></div><div id="rc"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -30,64 +31,62 @@ header{position:sticky;top:0;z-index:2;background:#b30d16;color:#fff;padding:8px
 const $=id=>document.getElementById(id);
 const app=firebase.initializeApp({apiKey:'AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA',authDomain:'hello-burger-system.firebaseapp.com',projectId:'hello-burger-system',appId:'1:328980664146:web:1a2a98a30d835ca70af48b'},'khata');
 const auth=app.auth(),db=app.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-const MENU=db.collection('bm_khata/shared/posMenu'),ORD=db.collection('bm_khata/shared/posOrders');
+const ORD=db.collection('bm_khata/shared/posOrders');
 const B={ks:'कृषिथोक',bc:'भगवान चोक'};
-let role,br='ks',menu=[],orders=[],cart={},view='menu',big=false,subs=[],photo='';
+let role,br='ks',menu=[],orders=[],cart={},view='menu',big=true,table='',subs=[],lastKey='',lastTime=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rs=n=>'Rs. '+n.toLocaleString('en-IN');
 const fail=e=>alert('भएन: '+e.code);
-const lines=()=>menu.filter(i=>cart[i.id]).map(i=>({n:i.n,p:i.p,q:cart[i.id]}));
+const sizes=i=>['S','M','L'].filter(z=>i.sizes[z]);
+const lines=()=>menu.flatMap(i=>i.sizes?sizes(i).map(z=>({k:i.id+'|'+z,n:i.n+' ('+z+')',p:Number(i.sizes[z])})):[{k:i.id,n:i.n,p:i.p}]).filter(x=>cart[x.k]).map(x=>({...x,q:cart[x.k]}));
 const total=l=>l.reduce((s,i)=>s+i.p*i.q,0);
 const mine=()=>orders.filter(o=>role=='owner'||o.br==role);
+const where=t=>!t?'':t=='Parcel'?'Parcel':'Table '+t;
+const tables=()=>`<div id="tb">${['Parcel',1,2,3,4,5,6,7,8,9,10].map(t=>`<button data-t="${t}" class="${table==t?'on':''}">${t=='Parcel'?'🛍 Parcel':'T'+t}</button>`).join('')}</div>`;
+const card=i=>`<div class="it" ${i.sizes?'':`data-add="${i.id}"`}><em>${i.sizes?'Pizza':rs(i.p)}</em>${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:`<div class="ph">${esc(i.n.slice(0,2))}</div>`}<span>${esc(i.n)}</span>${i.sizes?`<div class="sz">${sizes(i).map(z=>`<button data-add="${i.id}|${z}">${z}${cart[i.id+'|'+z]?' ×'+cart[i.id+'|'+z]:''}<small>${Number(i.sizes[z])}</small></button>`).join('')}</div>`:cart[i.id]?`<b class="q">${cart[i.id]}</b>`:''}</div>`;
 
 function render(){
- const wait=mine().filter(o=>!o.done).length;
- $('head').innerHTML=`<b>Hello Burger</b>${role=='owner'?`<select id="br">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select>`:''}
- <button data-a="${view=='menu'?'orders':'menu'}">${view=='menu'?'🧾 अर्डर '+(wait||''):'🍔 Menu'}</button>${view=='menu'?`<button data-a="zoom">${big?'▦':'🔍'}</button>`:''}${role=='owner'?'<button data-a="admin">⚙️</button>':''}<button data-a="out">⏻</button>`;
+ const wait=mine().filter(o=>!o.done).length,l=lines();
+ $('head').innerHTML=`<b>Hello Burger</b>${role=='owner'?`<select id="br">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select>`:''}<button data-a="${view=='menu'?'orders':'menu'}">${view=='menu'?'🧾 अर्डर '+(wait||''):'🍔 Menu'}</button>${view=='menu'?`<button data-a="zoom">${big?'▦':'🔍'}</button>`:''}<button data-a="out">⏻</button>`;
  if(view=='menu'){
-  $('main').innerHTML=`<div id="grid" class="${big?'big':''}">${menu.map(i=>`<button class="it" data-add="${i.id}" aria-label="${esc(i.n)}">${i.img?`<img src="${i.img}" alt="">`:`<div class="ph">${esc(i.n.slice(0,2))}</div>`}<span>${esc(i.n)}</span><small>${rs(i.p)}</small>${cart[i.id]?`<b class="q">${cart[i.id]}</b>`:''}</button>`).join('')}</div>${menu.length?'':'<p>Menu खाली छ। Owner ले ⚙️ बाट सामान थप्नुस्।</p>'}`;
+  const x=$('tb')?.scrollLeft||0;
+  $('main').innerHTML=tables()+`<div id="grid" class="${big?'big':''}">${menu.map(card).join('')}</div>${menu.length?'':'<p>सामान लोड हुँदैछ…</p>'}`;
+  $('tb').scrollLeft=x;
  }else{
-  $('main').innerHTML=mine().map(o=>`<div class="card"><b>#${o.no} • ${B[o.br]}</b> <small>${new Date(o.t).toLocaleString()}</small><br>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}<div class="row"><b>${rs(total(o.items))}</b><button data-print="${o.id}">🖨 Print</button>${o.done?'✅':`<button class="go" data-done="${o.id}">तयार भयो</button>`}</div></div>`).join('')||'<p>अर्डर छैन</p>';
+  $('main').innerHTML=mine().map(o=>`<div class="card"><b>${where(o.tb)} • #${o.no} • ${B[o.br]}</b> <small>${new Date(o.t).toLocaleString()}</small><br>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}<div class="row"><b>${rs(total(o.items))}</b><button data-print="${o.id}">🖨 Print</button>${o.done?'✅':`<button class="go" data-done="${o.id}">तयार भयो</button>`}</div></div>`).join('')||'<p>अर्डर छैन</p>';
  }
- const l=lines();
- $('bar').innerHTML=view=='menu'?`<button data-a="cart">${l.reduce((s,i)=>s+i.q,0)} सामान • ${rs(total(l))} — अर्डर हेर्ने</button>`:'';
+ $('bar').innerHTML=view=='menu'?`<button data-a="cart">🛒 ${l.reduce((s,i)=>s+i.q,0)}</button><button data-a="cart">अर्डर ${table?'('+where(table)+')':''} ${rs(total(l))}</button>`:'';
 }
 function showCart(){
- const l=menu.filter(i=>cart[i.id]);if(!l.length){$('box').innerHTML='';return render()}
- $('box').innerHTML=l.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}<br><small>${rs(i.p*cart[i.id])}</small></span><button data-q="${i.id}" data-d="-1">−</button><b>${cart[i.id]}</b><button data-q="${i.id}" data-d="1">+</button></div>`).join('')+`<button class="full go" data-a="save">अर्डर पठाउने • ${rs(total(lines()))}</button><button class="full" data-a="close">थप सामान छान्ने</button>`;
-}
-function admin(){
- photo='';
- $('box').innerHTML=`<div class="card"><b>सामान थप्ने</b><input class="full" id="an" placeholder="नाम"><input class="full" id="ap" type="number" inputmode="decimal" placeholder="मूल्य Rs."><input class="full" id="af" type="file" accept="image/*"><button class="full go" data-a="item">थप्ने</button></div>${menu.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}</span><button data-price="${i.id}">${rs(i.p)} ✏️</button><button data-del="${i.id}">🗑</button></div>`).join('')}<button class="full" data-a="close">बन्द</button>`;
- $('af').onchange=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=300;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,300,300);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(e.target.files[0])};
+ const l=lines();if(!l.length){$('box').innerHTML='';return render()}
+ $('box').innerHTML=tables()+l.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}<br><small>${rs(i.p*i.q)}</small></span><button data-q="${i.k}" data-d="-1">−</button><b>${i.q}</b><button data-q="${i.k}" data-d="1">+</button></div>`).join('')+`<button class="full go" data-a="save">अर्डर पठाउने • ${rs(total(l))}</button><button class="full" data-a="close">थप सामान छान्ने</button>`;
 }
 function print(o){
- $('rc').innerHTML=`<center><b>HELLO BURGER</b><br>${B[o.br]}<br>#${o.no}<br>${new Date(o.t).toLocaleString()}</center><hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} — ${rs(i.p*i.q)}`).join('<br>')}<hr><b>जम्मा ${rs(total(o.items))}</b>`;
+ $('rc').innerHTML=`<center><b>HELLO BURGER</b><br>${B[o.br]}<br>#${o.no}<br><b>${where(o.tb)}</b><br>${new Date(o.t).toLocaleString()}</center><hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} — ${rs(i.p*i.q)}`).join('<br>')}<hr><b>जम्मा ${rs(total(o.items))}</b>`;
  window.print();
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||!role)return;
+ const b=e.target.closest('button,[data-add]');if(!b||!role)return;
  const d=b.dataset,a=d.a;
-  if(d.add){const k=d.add,now=Date.now(),dbl=window.lk==k&&now-window.lt<300;window.lk=dbl?'':k;window.lt=now;cart[k]=Math.max(0,(cart[k]||0)+(dbl?-2:1));return render()}
- if(d.q){cart[d.q]+=+d.d;return showCart()}
+ if(d.t){table=d.t;render();if($('box').innerHTML)showCart();return}
+ if(d.add){
+  const k=d.add,now=Date.now(),dbl=lastKey==k&&now-lastTime<300;
+  lastKey=dbl?'':k;lastTime=now;
+  cart[k]=Math.max(0,(cart[k]||0)+(dbl?-2:1));return render();
+ }
+ if(d.q){cart[d.q]+=Number(d.d);return showCart()}
  if(d.print)return print(orders.find(o=>o.id==d.print));
  if(d.done)return ORD.doc(d.done).update({done:true}).catch(fail);
- if(d.del){if(confirm('हटाउने?'))MENU.doc(d.del).delete().catch(fail);return}
- if(d.price){const p=+prompt('नयाँ मूल्य');if(p>0)MENU.doc(d.price).update({p}).catch(fail);return}
  if(a=='out')return auth.signOut();
  if(a=='zoom'){big=!big;render()}
  if(a=='menu'||a=='orders'){view=a;render()}
  if(a=='cart'&&lines().length)showCart();
- if(a=='admin')admin();
  if(a=='close'){$('box').innerHTML='';render()}
  if(a=='save'){
+  if(!table)return alert('पहिले टेबल वा Parcel छान्नुस्');
   const t=Date.now(),id=t+'-'+role;
-  ORD.doc(id).set({id,t,no:String(t).slice(-7,-3),br:role=='owner'?br:role,items:lines(),done:false}).catch(fail);
-  cart={};$('box').innerHTML='';render();
- }
- if(a=='item'){
-  const n=$('an').value.trim(),p=+$('ap').value;if(!n||!(p>0))return alert('नाम र मूल्य हाल्नुस्');
-  const id=String(Date.now());MENU.doc(id).set({id,n,p,img:photo}).catch(fail);$('an').value=$('ap').value=$('af').value='';photo='';
+  ORD.doc(id).set({id,t,no:String(t).slice(-7,-3),br:role=='owner'?br:role,items:lines(),tb:table,done:false}).catch(fail);
+  cart={};table='';$('box').innerHTML='';render();
  }
 });
 document.addEventListener('change',e=>{if(e.target.id=='br')br=e.target.value});
@@ -104,11 +103,13 @@ function login(){
  $('in').onclick=()=>auth.signInWithEmailAndPassword($('who').value+'@hb.local',$('pw').value).catch(()=>alert('Password मिलेन वा internet छैन'));
 }
 auth.onAuthStateChanged(u=>{
- subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';
+ subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';table='';
  const r=u&&u.email.split('@')[0];if(!['owner','ks','bc'].includes(r))return login();
  role=r;if(r!='owner')br=r;$('box').innerHTML='';render();
-  subs.push(db.collection('foods').onSnapshot(s=>{menu=s.docs.flatMap(d=>{const f=d.data(),img=esc(f.image||'');if(f.available===false)return[];return f.sizes?['S','M','L'].filter(z=>f.sizes[z]).map(z=>({id:d.id+z,n:f.name+' ('+z+')',p:Number(f.sizes[z]),img})):[{id:d.id,n:f.name,p:Number(f.price),img}]});render()},fail));
+ subs.push(db.collection('foods').onSnapshot(s=>{
+  menu=s.docs.map(d=>({...d.data(),id:d.id})).filter(f=>f.available!==false).map(f=>({id:f.id,n:f.name||'',p:Number(f.price),img:f.image||'',sizes:f.sizes||null}));
+  render();
+ },fail));
  subs.push(ORD.orderBy('t','desc').limit(100).onSnapshot(s=>{orders=s.docs.map(d=>d.data());render()},fail));
 });
-
 </script></body></html>
