@@ -209,7 +209,7 @@ mic.onclick=()=>{
  if(!R)return typed();
  const r=new R();r.lang='en-IN';mic.textContent='🔴';
  r.onresult=e=>take(e.results[0][0].transcript);
- r.onerror=typed;r.onend=()=>mic.textContent='🎤';
+  r.onresult=e=>{const t=e.results[0][0].transcript;alert('सुनियो: '+t);take(t)};
  r.start();
 };
 </script>
