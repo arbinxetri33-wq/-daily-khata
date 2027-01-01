@@ -104,7 +104,11 @@ auth.onAuthStateChanged(u=>{
  subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';
  const r=u&&u.email.split('@')[0];if(!['owner','ks','bc'].includes(r))return login();
  role=r;if(r!='owner')br=r;$('box').innerHTML='';render();
- subs.push(MENU.onSnapshot(s=>{menu=s.docs.map(d=>d.data());render()},fail));
+  subs.push(db.collection('foods').onSnapshot(s=>{menu=s.docs.flatMap(d=>{const f=d.data(),img=esc(f.image||'');if(f.available===false)return[];return f.sizes?['S','M','L'].filter(z=>f.sizes[z]).map(z=>({id:d.id+z,n:f.name+' ('+z+')',p:Number(f.sizes[z]),img})):[{id:d.id,n:f.name,p:Number(f.price),img}]});render()},fail));
  subs.push(ORD.orderBy('t','desc').limit(100).onSnapshot(s=>{orders=s.docs.map(d=>d.data());render()},fail));
 });
+ [data-a=admin]{display:none}
+.it[aria-label$="(S)"]::after{content:"S"}.it[aria-label$="(M)"]::after{content:"M"}.it[aria-label$="(L)"]::after{content:"L"}
+.it::after{position:absolute;left:2px;top:2px;background:#ffc928;border-radius:6px;padding:0 5px;font-weight:700}
+.it::after:empty{display:none}
 </script></body></html>
