@@ -163,22 +163,24 @@ printBill=async function(o,bill){
   if(n===null)return;
   const p=n.trim()?prompt('उहाँको PAN नं. (नचाहिए खाली)')||'':'';
   top=(n.trim()?'ग्राहक: '+esc(n.trim())+'<br>':'')+(p.trim()?'ग्राहक PAN: '+esc(p.trim())+'<br>':'');
-  try{
-   const c=db.doc('bm_khata/shared/posSet/bill_'+o.br),r=ORD.doc(o.id);
-   no=await db.runTransaction(async t=>{
-    const a=await t.get(r);if(a.data().billNo)return a.data().billNo;
-    const s=await t.get(c),next=(s.exists?s.data().n:0)+1;
-    t.set(c,{n:next});t.update(r,{billNo:next});return next;
-   });
-  }catch(e){return alert('बिल नम्बर बनेन: '+e.code)}
  }
+ try{
+  if(!navigator.onLine)throw{code:'offline'};
+  const c=db.doc('bm_khata/shared/posSet/bill_'+o.br),r=ORD.doc(o.id);
+  no=await db.runTransaction(async t=>{
+   const a=await t.get(r);if(a.data().billNo)return a.data().billNo;
+   const s=await t.get(c),next=(s.exists?s.data().n:0)+1;
+   t.set(c,{n:next});t.update(r,{billNo:next});return next;
+  });
+ }catch(e){if(bill)return alert('बिल नम्बर बनेन: '+e.code)}
+ const num=no?o.br.toUpperCase()+'-'+no:o.no;
  $('rc').innerHTML=bill
  ?`<center><div style="font-size:19px">HELLO BURGER</div>वडा नं. ५, बिर्तामोड, झापा<br>शाखा: ${B[o.br]}<br>PAN: 615148555</center><hr>
- बिल नं. ${o.br.toUpperCase()}-${no}<br>${when}<br>${esc(where(o.tb))}<br>${top}<hr>
+ बिल नं. ${num}<br>${when}<br>${esc(where(o.tb))}<br>${top}<hr>
  <table style="font-size:15px">${o.items.map(i=>`<tr><td>${esc(i.n)}<br>${i.q} × ${i.p}</td><td>${i.q*i.p}</td></tr>`).join('')}</table><hr>
  <div style="font-size:21px;text-align:center">जम्मा ${rs(total(o.items))}</div><hr>
  <center>धन्यवाद! फेरि आउनुहोला 🙏</center>`
- :`<center>KITCHEN • #${o.no}<div style="font-size:26px">${esc(where(o.tb))}</div>${when}</center><hr>
+ :`<center>KITCHEN • ${num}<div style="font-size:26px">${esc(where(o.tb))}</div>${when}</center><hr>
  ${o.items.map(i=>`<div style="font-size:19px;padding:4px 0;border-bottom:2px dashed #000"><span style="font-size:23px">${i.q} ×</span> ${esc(i.n)}</div>`).join('')}`;
  window.print();
 };
