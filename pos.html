@@ -273,3 +273,25 @@ render=function(){
 };
 })();
 </script>
+<script>
+(()=>{
+const P={cash:'💵 Cash',qr:'📱 QR',jaldi:'🛵 JaldiMai',nep:'🚀 Nep'};
+const ymd=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kathmandu'}).format(new Date());
+const old=render;
+render=function(){
+  old();
+  document.querySelectorAll('[data-print]').forEach(b=>{
+    const o=orders.find(x=>x.id==b.dataset.print),card=b.closest('.card');
+    if(!o||card.querySelector('[data-pay]'))return;
+    card.insertAdjacentHTML('beforeend','<div style="display:flex;gap:4px;margin-top:8px">'+Object.entries(P).map(([k,v])=>`<button data-pay="${k}" data-id="${o.id}" style="flex:1;padding:10px 2px;border-radius:8px;border:1px solid #999;${o.pay==k?'background:#1a7f37;color:#fff':'background:#fff;color:#000'}">${o.pay==k?'✓ ':''}${v}</button>`).join('')+'</div>');
+  });
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pay]');if(!b||!role)return;
+  const o=orders.find(x=>x.id==b.dataset.id),k=b.dataset.pay,off=o.pay==k;
+  if(o.pay&&!confirm(off?'यो पैसा हटाउने?':'पैसाको तरिका बदल्ने?'))return;
+  ORD.doc(o.id).update({pay:off?null:k,paidAt:off?null:(o.paidAt||ymd())}).catch(fail);
+});
+if(role)render();
+})();
+</script>
