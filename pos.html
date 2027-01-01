@@ -82,7 +82,7 @@ document.addEventListener('click',e=>{
  if(d.t){table=d.t;return again()}
  if(d.c){cat=d.c;return render()}
  if(d.add){
-  const k=d.add,now=Date.now(),dbl=lastKey==k&&now-lastTime<300;
+    const k=d.add,now=Date.now(),dbl=!pc&&lastKey==k&&now-lastTime<300;
   lastKey=dbl?'':k;lastTime=now;
   cart[k]=Math.max(0,(cart[k]||0)+(dbl?-2:1));return render();
  }
@@ -196,7 +196,7 @@ function take(text){
   const k=best.m.sizes?best.m.id+'|'+p.s:best.m.id;
   cart[k]=(cart[k]||0)+p.q;
  }
- if(miss.length)alert('बुझिएन: '+miss.join(', '));
+  if(miss.length)alert('सुनियो: '+text+'\nबुझिएन: '+miss.join(', '));
  $('box').innerHTML='';render();showCart();
 }
 const mic=document.createElement('button');
@@ -213,3 +213,9 @@ mic.onclick=()=>{
  r.start();
 };
 </script>
+const pc=matchMedia('(pointer:fine)').matches;
+document.addEventListener('contextmenu',e=>{
+ const b=e.target.closest('[data-add]');if(!b||!pc||!role)return;
+ e.preventDefault();
+ const k=b.dataset.add;cart[k]=Math.max(0,(cart[k]||0)-1);render();
+});
