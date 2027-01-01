@@ -201,7 +201,6 @@ function take(text){
 }
 const mic=document.createElement('button');
 mic.textContent='🎤';mic.style.cssText='position:fixed;left:10px;bottom:80px;z-index:4;font-size:28px;border-radius:50%;width:62px;height:62px';
-document.body.appendChild(mic);
 mic.onclick=()=>{
  if(!role)return;
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
