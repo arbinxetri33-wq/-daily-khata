@@ -240,3 +240,36 @@ document.addEventListener('contextmenu',e=>{
  const k=b.dataset.add;cart[k]=Math.max(0,(cart[k]||0)-1);render();
 });
 </script>
+<script>
+(()=>{
+const FROM=new Date('2027-01-01T00:00').getTime();
+let busy=false;
+const give=o=>db.runTransaction(async t=>{
+  const r=ORD.doc(o.id),c=db.doc('bm_khata/shared/posSet/bill_'+o.br);
+  const a=await t.get(r);
+  if(!a.exists||a.data().billNo)return;
+  const s=await t.get(c),n=(s.exists?s.data().n:0)+1;
+  t.set(c,{n});t.update(r,{billNo:n});
+});
+setInterval(async()=>{
+  if(busy||!role||!navigator.onLine)return;
+  busy=true;
+  try{
+    const list=orders.filter(o=>!o.billNo&&o.t>=FROM).sort((a,b)=>a.t-b.t);
+    for(const o of list)await give(o);
+  }catch(e){console.warn(e)}
+  busy=false;
+},1500);
+const old=render;
+render=function(){
+  old();
+  document.querySelectorAll('[data-print]').forEach(p=>{
+    const o=orders.find(x=>x.id==p.dataset.print);
+    if(o&&o.billNo){
+      const h=p.closest('.card').querySelector('b');
+      h.textContent=h.textContent.replace('#'+o.no,o.br.toUpperCase()+'-'+o.billNo);
+    }
+  });
+};
+})();
+</script>
