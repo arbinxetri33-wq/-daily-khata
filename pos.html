@@ -130,4 +130,22 @@ auth.onAuthStateChanged(u=>{
  subs.push(TB.onSnapshot(s=>{if(s.exists){nums=s.data().list;render()}},fail));
  subs.push(ORD.orderBy('t','desc').limit(100).onSnapshot(s=>{orders=s.docs.map(d=>d.data());render()},fail));
 });
+ // AUTO PRINT
+const ap=document.createElement('button');
+ap.style.cssText='position:fixed;right:10px;bottom:80px;z-index:4';
+document.body.appendChild(ap);
+let since=Number(localStorage.getItem('apOn'))||0;
+let done=JSON.parse(localStorage.getItem('apDone')||'[]');
+const show=()=>ap.textContent=since?'🖨 Auto: ON':'🖨 Auto: OFF';
+ap.onclick=()=>{since=since?0:Date.now();localStorage.setItem('apOn',since);show()};
+show();
+setInterval(()=>{
+ ap.hidden=!role;
+ if(!role||!since)return;
+ const o=[...orders].reverse().find(o=>o.br==br&&o.t>since&&!done.includes(o.id));
+ if(!o)return;
+ done=[...done,o.id].slice(-300);
+ localStorage.setItem('apDone',JSON.stringify(done));
+ printBill(o);
+},2000);
 </script></body></html>
