@@ -3,27 +3,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hello Burger POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1efee;color:#241210;font:15px system-ui,sans-serif;touch-action:pan-y}
-button,select,input{font:inherit;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:9px;background:#fff;color:#241210}
-header{position:sticky;top:0;z-index:2;background:#b30d16;color:#fff;padding:8px;display:flex;gap:6px;align-items:center}header b{flex:1}
-#main{padding:6px 6px 90px}
-#tb{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;touch-action:pan-x}#tb button{flex:none;font-weight:700}#tb .on{background:#b30d16;color:#fff}
-#grid{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}#grid.big{grid-template-columns:repeat(3,1fr);gap:7px}
-.it{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#fff;border-radius:10px}
-.it img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:28px}
-.it em,.it span{display:none}.it em{font-style:normal;color:#ea580c;font-weight:700;font-size:13px;padding:4px 6px}
-.big .it em{display:block}.big .it span{display:block;text-align:center;font-weight:700;font-size:13px;padding:5px 3px 8px}
-.q{position:absolute;top:2px;right:2px;background:#b30d16;color:#fff;border-radius:20px;padding:0 7px}
-.sz{display:flex;gap:2px;padding:2px;margin-top:auto}.sz button{flex:1;padding:4px 0;border:0;border-radius:6px;background:#b30d16;color:#fff;font-size:11px;line-height:1.3}
-.sz small{display:none}.big .sz small{display:block}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#795548}.bar button{flex:0 0 30%;border:0;border-radius:0;background:none;color:#fff;padding:18px;font-weight:700}.bar button+button{flex:1;background:#ffa000;color:#111}
+*{box-sizing:border-box}body{margin:0;background:#f7f7f7;color:#161616;font:15px Arial,sans-serif;touch-action:pan-y}
+button,select,input{font:inherit;font-size:16px;border:1px solid #ddd;border-radius:10px;padding:9px;background:#fff;color:#161616}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#8f1212,#c9251f);color:#fff;padding:10px;display:flex;gap:5px;align-items:center;border-radius:0 0 22px 22px}
+header b{flex:1;font:italic 800 19px Arial}header b i{color:#ffc233}
+#main{padding:6px 8px 90px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;touch-action:pan-x}.chips button{flex:none;border-radius:30px;font-weight:700;padding:9px 15px}.chips .on{background:#b5201c;color:#fff}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}#grid.big{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.it{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:14px;box-shadow:0 2px 8px #0001}
+.it img{width:100%;aspect-ratio:1;object-fit:cover}.big img{aspect-ratio:1.37}
+.it span{display:none;padding:7px 6px;font-weight:700;font-size:13px;line-height:1.3}.big .it span{display:block}
+.q{position:absolute;top:3px;right:3px;background:#b5201c;color:#fff;border-radius:20px;padding:1px 8px}
+.bt{display:flex;gap:3px;margin-top:auto;padding:5px}.bt button{flex:1;padding:6px 0;border:0;background:#b5201c;color:#fff;font-size:11px;font-weight:700;line-height:1.4}
+.bt i{display:none;font-style:normal}.big .bt i{display:block}#grid:not(.big) .bt{padding:2px}#grid:not(.big) .one{display:none}
+.bar{position:fixed;left:8px;right:8px;bottom:8px;display:flex;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px #0003}.bar button{flex:0 0 30%;border:0;border-radius:0;padding:17px;font-weight:700}.bar button+button{flex:1;background:#ffb300}
 .row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}.card{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px}
 .full{width:100%;margin:5px 0}.go{background:#168a3a;color:#fff;border:0}
 #box{position:fixed;inset:0;z-index:5;background:#f1efee;overflow:auto;padding:14px}#box:empty{display:none}
 #rc{display:none}
-@media print{body>*{display:none!important}body{background:#fff}#rc{display:block!important;width:72mm;font:13px monospace;color:#000}@page{margin:3mm}}
+@media print{body>*{display:none!important}body{background:#fff}#rc{display:block!important;width:72mm;font:13px monospace}@page{margin:3mm}}
 </style></head><body>
-<header id="head"></header><div id="main"></div><div class="bar" id="bar"></div><div id="box"></div><div id="rc"></div>
+<header id="head"></header><div id="main"></div><div id="bar"></div><div id="box"></div><div id="rc"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -31,52 +31,69 @@ header{position:sticky;top:0;z-index:2;background:#b30d16;color:#fff;padding:8px
 const $=id=>document.getElementById(id);
 const app=firebase.initializeApp({apiKey:'AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA',authDomain:'hello-burger-system.firebaseapp.com',projectId:'hello-burger-system',appId:'1:328980664146:web:1a2a98a30d835ca70af48b'},'khata');
 const auth=app.auth(),db=app.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-const ORD=db.collection('bm_khata/shared/posOrders');
+const ORD=db.collection('bm_khata/shared/posOrders'),TB=db.doc('bm_khata/shared/posSet/tables');
 const B={ks:'कृषिथोक',bc:'भगवान चोक'};
-let role,br='ks',menu=[],orders=[],cart={},view='menu',big=true,table='',subs=[],lastKey='',lastTime=0;
+let role,br='ks',menu=[],orders=[],cart={},view='menu',big=true,table='',cat='All',nums=['1','2','3','4','5','6','7','8','9','10'],subs=[],lastKey='',lastTime=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rs=n=>'Rs. '+n.toLocaleString('en-IN');
+const rs=n=>'Rs '+n.toLocaleString('en-IN');
 const fail=e=>alert('भएन: '+e.code);
+const U=id=>`https://images.unsplash.com/photo-${id}?w=600`;
+function photo(f){
+ const t=((f.category||'')+' '+(f.name||'')).toLowerCase();
+ const m=[['pizza','1513104890138-7c749659a591'],['roll','1626700051175-6818013e1d4f'],['wing','1527477396000-e27163b481c2'],['fries','1573080496219-bb080dd4f877'],['ice','1563805042-7684c019e1cb'],['combo','1547592180-85f173990554'],['chicken','1606755962773-d324e0a13086']].find(x=>t.includes(x[0]));
+ return f.image||U(m?m[1]:'1568901346375-23c9450c58cd');
+}
+const icon=c=>{const m=[['all','⭐'],['burger','🍔'],['corn','🌭'],['hot','🌭'],['pizza','🍕'],['ice','🍨'],['shake','🥤'],['coffee','☕'],['wing','🍗'],['fries','🍟'],['combo','🍱'],['roll','🌯'],['momo','🥟'],['tea','🧋']].find(x=>c.toLowerCase().includes(x[0]));return m?m[1]:'🍽️'};
 const sizes=i=>['S','M','L'].filter(z=>i.sizes[z]);
 const lines=()=>menu.flatMap(i=>i.sizes?sizes(i).map(z=>({k:i.id+'|'+z,n:i.n+' ('+z+')',p:Number(i.sizes[z])})):[{k:i.id,n:i.n,p:i.p}]).filter(x=>cart[x.k]).map(x=>({...x,q:cart[x.k]}));
 const total=l=>l.reduce((s,i)=>s+i.p*i.q,0);
 const mine=()=>orders.filter(o=>role=='owner'||o.br==role);
 const where=t=>!t?'':t=='Parcel'?'Parcel':'Table '+t;
-const tables=()=>`<div id="tb">${['Parcel',1,2,3,4,5,6,7,8,9,10].map(t=>`<button data-t="${t}" class="${table==t?'on':''}">${t=='Parcel'?'🛍 Parcel':'T'+t}</button>`).join('')}</div>`;
-const card=i=>`<div class="it" ${i.sizes?'':`data-add="${i.id}"`}><em>${i.sizes?'Pizza':rs(i.p)}</em>${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:`<div class="ph">${esc(i.n.slice(0,2))}</div>`}<span>${esc(i.n)}</span>${i.sizes?`<div class="sz">${sizes(i).map(z=>`<button data-add="${i.id}|${z}">${z}${cart[i.id+'|'+z]?' ×'+cart[i.id+'|'+z]:''}<small>${Number(i.sizes[z])}</small></button>`).join('')}</div>`:cart[i.id]?`<b class="q">${cart[i.id]}</b>`:''}</div>`;
-
+const tables=()=>`<div class="chips" id="tb">${['Parcel',...nums].map(t=>`<button data-t="${esc(t)}" class="${table==t?'on':''}">${t=='Parcel'?'🛍 Parcel':'🪑 '+esc(t)}</button>`).join('')}${role=='owner'?'<button data-a="tadd">＋</button><button data-a="tdel">－</button>':''}</div>`;
+const cats=()=>`<div class="chips" id="ct">${['All',...new Set(menu.map(i=>i.c))].map(c=>`<button data-c="${esc(c)}" class="${cat==c?'on':''}">${icon(c)} ${esc(c)}</button>`).join('')}</div>`;
+function card(i){
+ const btn=i.sizes?sizes(i).map(z=>{const q=cart[i.id+'|'+z];return `<button data-add="${i.id}|${z}">${z} ${q?'×'+q:'+'}<i>Rs ${Number(i.sizes[z])}</i></button>`}).join(''):`<button class="one" data-add="${i.id}">+ Add<i>${rs(i.p)}</i></button>`;
+ return `<div class="it" ${i.sizes?'':`data-add="${i.id}"`}><img src="${esc(i.img)}" alt="${esc(i.n)}" loading="lazy"><span>${esc(i.n)}</span><div class="bt">${btn}</div>${!i.sizes&&cart[i.id]?`<b class="q">${cart[i.id]}</b>`:''}</div>`;
+}
 function render(){
  const wait=mine().filter(o=>!o.done).length,l=lines();
- $('head').innerHTML=`<b>Hello Burger</b>${role=='owner'?`<select id="br">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select>`:''}<button data-a="${view=='menu'?'orders':'menu'}">${view=='menu'?'🧾 अर्डर '+(wait||''):'🍔 Menu'}</button>${view=='menu'?`<button data-a="zoom">${big?'▦':'🔍'}</button>`:''}<button data-a="out">⏻</button>`;
+ $('head').innerHTML=`<b>🍔 HELLO <i>BURGER</i></b>${role=='owner'?`<select id="br">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select>`:''}<button data-a="${view=='menu'?'orders':'menu'}">${view=='menu'?'🧾'+(wait||''):'🍔'}</button>${view=='menu'?`<button data-a="zoom">${big?'▦':'🔍'}</button>`:''}<button data-a="out">⏻</button>`;
  if(view=='menu'){
-  const x=$('tb')?.scrollLeft||0;
-  $('main').innerHTML=tables()+`<div id="grid" class="${big?'big':''}">${menu.map(card).join('')}</div>${menu.length?'':'<p>सामान लोड हुँदैछ…</p>'}`;
-  $('tb').scrollLeft=x;
+  const a=$('tb')?.scrollLeft||0,b=$('ct')?.scrollLeft||0;
+  $('main').innerHTML=tables()+cats()+`<div id="grid" class="${big?'big':''}">${menu.filter(i=>cat=='All'||i.c==cat).map(card).join('')}</div>`;
+  $('tb').scrollLeft=a;$('ct').scrollLeft=b;
  }else{
-  $('main').innerHTML=mine().map(o=>`<div class="card"><b>${where(o.tb)} • #${o.no} • ${B[o.br]}</b> <small>${new Date(o.t).toLocaleString()}</small><br>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}<div class="row"><b>${rs(total(o.items))}</b><button data-print="${o.id}">🖨 Print</button>${o.done?'✅':`<button class="go" data-done="${o.id}">तयार भयो</button>`}</div></div>`).join('')||'<p>अर्डर छैन</p>';
+  $('main').innerHTML=mine().map(o=>`<div class="card"><b>${esc(where(o.tb))} • #${o.no} • ${B[o.br]}</b> <small>${new Date(o.t).toLocaleString()}</small><br>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}<div class="row"><b>${rs(total(o.items))}</b><button data-print="${o.id}">🖨 Print</button>${o.done?'✅':`<button class="go" data-done="${o.id}">तयार भयो</button>`}</div></div>`).join('')||'<p>अर्डर छैन</p>';
  }
- $('bar').innerHTML=view=='menu'?`<button data-a="cart">🛒 ${l.reduce((s,i)=>s+i.q,0)}</button><button data-a="cart">अर्डर ${table?'('+where(table)+')':''} ${rs(total(l))}</button>`:'';
+ $('bar').innerHTML=view=='menu'?`<div class="bar"><button data-a="cart">🛒 ${l.reduce((s,i)=>s+i.q,0)}</button><button data-a="cart">अर्डर ${esc(where(table))} ${rs(total(l))}</button></div>`:'';
 }
 function showCart(){
  const l=lines();if(!l.length){$('box').innerHTML='';return render()}
  $('box').innerHTML=tables()+l.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}<br><small>${rs(i.p*i.q)}</small></span><button data-q="${i.k}" data-d="-1">−</button><b>${i.q}</b><button data-q="${i.k}" data-d="1">+</button></div>`).join('')+`<button class="full go" data-a="save">अर्डर पठाउने • ${rs(total(l))}</button><button class="full" data-a="close">थप सामान छान्ने</button>`;
 }
-function print(o){
- $('rc').innerHTML=`<center><b>HELLO BURGER</b><br>${B[o.br]}<br>#${o.no}<br><b>${where(o.tb)}</b><br>${new Date(o.t).toLocaleString()}</center><hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} — ${rs(i.p*i.q)}`).join('<br>')}<hr><b>जम्मा ${rs(total(o.items))}</b>`;
+function printBill(o){
+ $('rc').innerHTML=`<center><b>HELLO BURGER</b><br>${B[o.br]}<br>#${o.no}<br><b>${esc(where(o.tb))}</b><br>${new Date(o.t).toLocaleString()}</center><hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} — ${rs(i.p*i.q)}`).join('<br>')}<hr><b>जम्मा ${rs(total(o.items))}</b>`;
  window.print();
 }
+const again=()=>{render();if($('box').innerHTML)showCart()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-add]');if(!b||!role)return;
  const d=b.dataset,a=d.a;
- if(d.t){table=d.t;render();if($('box').innerHTML)showCart();return}
+ if(d.t){table=d.t;return again()}
+ if(d.c){cat=d.c;return render()}
  if(d.add){
   const k=d.add,now=Date.now(),dbl=lastKey==k&&now-lastTime<300;
   lastKey=dbl?'':k;lastTime=now;
   cart[k]=Math.max(0,(cart[k]||0)+(dbl?-2:1));return render();
  }
  if(d.q){cart[d.q]+=Number(d.d);return showCart()}
- if(d.print)return print(orders.find(o=>o.id==d.print));
+ if(d.print)return printBill(orders.find(o=>o.id==d.print));
  if(d.done)return ORD.doc(d.done).update({done:true}).catch(fail);
+ if(a=='tadd'||a=='tdel'){
+  const n=(prompt(a=='tadd'?'नयाँ टेबल नम्बर':'हटाउने टेबल नम्बर')||'').trim();if(!n)return;
+  const list=nums.filter(x=>x!=n);if(a=='tadd')list.push(n);
+  TB.set({list}).catch(fail);return;
+ }
  if(a=='out')return auth.signOut();
  if(a=='zoom'){big=!big;render()}
  if(a=='menu'||a=='orders'){view=a;render()}
@@ -103,13 +120,14 @@ function login(){
  $('in').onclick=()=>auth.signInWithEmailAndPassword($('who').value+'@hb.local',$('pw').value).catch(()=>alert('Password मिलेन वा internet छैन'));
 }
 auth.onAuthStateChanged(u=>{
- subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';table='';
+ subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';table='';cat='All';
  const r=u&&u.email.split('@')[0];if(!['owner','ks','bc'].includes(r))return login();
  role=r;if(r!='owner')br=r;$('box').innerHTML='';render();
  subs.push(db.collection('foods').onSnapshot(s=>{
-  menu=s.docs.map(d=>({...d.data(),id:d.id})).filter(f=>f.available!==false).map(f=>({id:f.id,n:f.name||'',p:Number(f.price),img:f.image||'',sizes:f.sizes||null}));
+  menu=s.docs.map(d=>({...d.data(),id:d.id})).filter(f=>f.available!==false).map(f=>({id:f.id,n:f.name||'',c:f.category||'Other',p:Number(f.price),img:photo(f),sizes:f.sizes||null}));
   render();
  },fail));
+ subs.push(TB.onSnapshot(s=>{if(s.exists){nums=s.data().list;render()}},fail));
  subs.push(ORD.orderBy('t','desc').limit(100).onSnapshot(s=>{orders=s.docs.map(d=>d.data());render()},fail));
 });
 </script></body></html>
