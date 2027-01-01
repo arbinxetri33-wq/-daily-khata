@@ -156,10 +156,22 @@ setInterval(()=>{
 <script>
 /* Kitchen slip र customer bill */
 printBill=function(o,bill){
- const head=`<center>HELLO BURGER<br>${B[o.br]}<br>#${o.no}<br>${new Date(o.t).toLocaleString()}</center><h2>${esc(where(o.tb))}</h2><hr>`;
- $('rc').innerHTML=head+(bill
-  ?`<table>${o.items.map(i=>`<tr><td>${esc(i.n)}<br>${i.q} × ${i.p}</td><td>${i.q*i.p}</td></tr>`).join('')}</table><hr><h2>जम्मा ${rs(total(o.items))}</h2><center>धन्यवाद! फेरि आउनुहोला 🙏</center>`
-  :o.items.map(i=>`<div style="font-size:20px;margin:4px 0">${i.q} × ${esc(i.n)}</div>`).join('')+'<hr>');
+ const when=new Date(o.t).toLocaleString();
+ let top='';
+ if(bill){
+  const n=prompt('ग्राहक / Company को नाम (नचाहिए खाली)');
+  if(n===null)return;
+  const p=n.trim()?prompt('उहाँको PAN नं. (नचाहिए खाली)')||'':'';
+  top=(n.trim()?'ग्राहक: '+esc(n.trim())+'<br>':'')+(p.trim()?'ग्राहक PAN: '+esc(p.trim())+'<br>':'');
+ }
+ $('rc').innerHTML=bill
+ ?`<center><div style="font-size:24px">HELLO BURGER</div>वडा नं. ५, बिर्तामोड, झापा<br>शाखा: ${B[o.br]}<br>PAN: 615148555</center><hr>
+ बिल नं. ${o.no}<br>${when}<br>${esc(where(o.tb))}<br>${top}<hr>
+ <table style="font-size:16px">${o.items.map(i=>`<tr><td>${esc(i.n)}<br>${i.q} × ${i.p}</td><td>${i.q*i.p}</td></tr>`).join('')}</table><hr>
+ <div style="font-size:24px;text-align:center">जम्मा ${rs(total(o.items))}</div><hr>
+ <center>धन्यवाद! फेरि आउनुहोला 🙏</center>`
+ :`<center>KITCHEN • #${o.no}<div style="font-size:38px">${esc(where(o.tb))}</div>${when}</center><hr>
+ ${o.items.map(i=>`<div style="font-size:28px;padding:6px 0;border-bottom:2px dashed #000"><span style="font-size:36px">${i.q} ×</span> ${esc(i.n)}</div>`).join('')}`;
  window.print();
 };
 const oldRender=render;
