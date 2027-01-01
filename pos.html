@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ne"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hello Burger POS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1efee;color:#241210;font:15px system-ui,sans-serif;touch-action:pan-y}
+button,input,select{font:inherit;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:9px;background:#fff;color:inherit}
+header{position:sticky;top:0;z-index:2;background:#b30d16;color:#fff;padding:8px;display:flex;gap:6px;align-items:center}header b{flex:1}
+#main{padding:6px 6px 90px}
+#grid{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}
+.it{position:relative;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column}
+.it img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:28px}
+.it span,.it small{display:none}.q{position:absolute;top:2px;right:2px;background:#b30d16;color:#fff;border-radius:20px;padding:0 7px;font-weight:700}
+.big{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}.big span,.big small{display:block;padding:2px 4px;font-size:13px;line-height:1.25}.big small{color:#c2410c;font-weight:700;padding-bottom:5px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#ffc928}.bar button{flex:1;border:0;border-radius:0;background:none;padding:18px;font-weight:700}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}.card{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px}
+.full{width:100%;margin:5px 0}.go{background:#168a3a;color:#fff;border:0}
+#box{position:fixed;inset:0;z-index:5;background:#f1efee;overflow:auto;padding:14px}#box:empty{display:none}
+#rc{display:none}
+@media print{body>*{display:none!important}body{background:#fff}#rc{display:block!important;width:72mm;font:13px monospace;color:#000}@page{margin:3mm}}
+</style></head><body>
+<header id="head"></header><div id="main"></div><div class="bar" id="bar"></div><div id="box"></div><div id="rc"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const app=firebase.initializeApp({apiKey:'AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA',authDomain:'hello-burger-system.firebaseapp.com',projectId:'hello-burger-system',appId:'1:328980664146:web:1a2a98a30d835ca70af48b'},'khata');
+const auth=app.auth(),db=app.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+const MENU=db.collection('bm_khata/shared/posMenu'),ORD=db.collection('bm_khata/shared/posOrders');
+const B={ks:'कृषिथोक',bc:'भगवान चोक'};
+let role,br='ks',menu=[],orders=[],cart={},view='menu',big=false,subs=[],photo='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rs=n=>'Rs. '+n.toLocaleString('en-IN');
+const fail=e=>alert('भएन: '+e.code);
+const lines=()=>menu.filter(i=>cart[i.id]).map(i=>({n:i.n,p:i.p,q:cart[i.id]}));
+const total=l=>l.reduce((s,i)=>s+i.p*i.q,0);
+const mine=()=>orders.filter(o=>role=='owner'||o.br==role);
+
+function render(){
+ const wait=mine().filter(o=>!o.done).length;
+ $('head').innerHTML=`<b>Hello Burger</b>${role=='owner'?`<select id="br">${Object.entries(B).map(([k,v])=>`<option value="${k}" ${k==br?'selected':''}>${v}</option>`).join('')}</select>`:''}
+ <button data-a="${view=='menu'?'orders':'menu'}">${view=='menu'?'🧾 अर्डर '+(wait||''):'🍔 Menu'}</button>${view=='menu'?`<button data-a="zoom">${big?'▦':'🔍'}</button>`:''}${role=='owner'?'<button data-a="admin">⚙️</button>':''}<button data-a="out">⏻</button>`;
+ if(view=='menu'){
+  $('main').innerHTML=`<div id="grid" class="${big?'big':''}">${menu.map(i=>`<button class="it" data-add="${i.id}" aria-label="${esc(i.n)}">${i.img?`<img src="${i.img}" alt="">`:`<div class="ph">${esc(i.n.slice(0,2))}</div>`}<span>${esc(i.n)}</span><small>${rs(i.p)}</small>${cart[i.id]?`<b class="q">${cart[i.id]}</b>`:''}</button>`).join('')}</div>${menu.length?'':'<p>Menu खाली छ। Owner ले ⚙️ बाट सामान थप्नुस्।</p>'}`;
+ }else{
+  $('main').innerHTML=mine().map(o=>`<div class="card"><b>#${o.no} • ${B[o.br]}</b> <small>${new Date(o.t).toLocaleString()}</small><br>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join('<br>')}<div class="row"><b>${rs(total(o.items))}</b><button data-print="${o.id}">🖨 Print</button>${o.done?'✅':`<button class="go" data-done="${o.id}">तयार भयो</button>`}</div></div>`).join('')||'<p>अर्डर छैन</p>';
+ }
+ const l=lines();
+ $('bar').innerHTML=view=='menu'?`<button data-a="cart">${l.reduce((s,i)=>s+i.q,0)} सामान • ${rs(total(l))} — अर्डर हेर्ने</button>`:'';
+}
+function showCart(){
+ const l=menu.filter(i=>cart[i.id]);if(!l.length){$('box').innerHTML='';return render()}
+ $('box').innerHTML=l.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}<br><small>${rs(i.p*cart[i.id])}</small></span><button data-q="${i.id}" data-d="-1">−</button><b>${cart[i.id]}</b><button data-q="${i.id}" data-d="1">+</button></div>`).join('')+`<button class="full go" data-a="save">अर्डर पठाउने • ${rs(total(lines()))}</button><button class="full" data-a="close">थप सामान छान्ने</button>`;
+}
+function admin(){
+ photo='';
+ $('box').innerHTML=`<div class="card"><b>सामान थप्ने</b><input class="full" id="an" placeholder="नाम"><input class="full" id="ap" type="number" inputmode="decimal" placeholder="मूल्य Rs."><input class="full" id="af" type="file" accept="image/*"><button class="full go" data-a="item">थप्ने</button></div>${menu.map(i=>`<div class="card row"><span style="flex:1">${esc(i.n)}</span><button data-price="${i.id}">${rs(i.p)} ✏️</button><button data-del="${i.id}">🗑</button></div>`).join('')}<button class="full" data-a="close">बन्द</button>`;
+ $('af').onchange=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=300;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,300,300);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(e.target.files[0])};
+}
+function print(o){
+ $('rc').innerHTML=`<center><b>HELLO BURGER</b><br>${B[o.br]}<br>#${o.no}<br>${new Date(o.t).toLocaleString()}</center><hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} — ${rs(i.p*i.q)}`).join('<br>')}<hr><b>जम्मा ${rs(total(o.items))}</b>`;
+ window.print();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!role)return;
+ const d=b.dataset,a=d.a;
+ if(d.add){cart[d.add]=(cart[d.add]||0)+1;return render()}
+ if(d.q){cart[d.q]+=+d.d;return showCart()}
+ if(d.print)return print(orders.find(o=>o.id==d.print));
+ if(d.done)return ORD.doc(d.done).update({done:true}).catch(fail);
+ if(d.del){if(confirm('हटाउने?'))MENU.doc(d.del).delete().catch(fail);return}
+ if(d.price){const p=+prompt('नयाँ मूल्य');if(p>0)MENU.doc(d.price).update({p}).catch(fail);return}
+ if(a=='out')return auth.signOut();
+ if(a=='zoom'){big=!big;render()}
+ if(a=='menu'||a=='orders'){view=a;render()}
+ if(a=='cart'&&lines().length)showCart();
+ if(a=='admin')admin();
+ if(a=='close'){$('box').innerHTML='';render()}
+ if(a=='save'){
+  const t=Date.now(),id=t+'-'+role;
+  ORD.doc(id).set({id,t,no:String(t).slice(-7,-3),br:role=='owner'?br:role,items:lines(),done:false}).catch(fail);
+  cart={};$('box').innerHTML='';render();
+ }
+ if(a=='item'){
+  const n=$('an').value.trim(),p=+$('ap').value;if(!n||!(p>0))return alert('नाम र मूल्य हाल्नुस्');
+  const id=String(Date.now());MENU.doc(id).set({id,n,p,img:photo}).catch(fail);$('an').value=$('ap').value=$('af').value='';photo='';
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id=='br')br=e.target.value});
+let gap=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+document.addEventListener('touchstart',e=>{if(e.touches.length==2)gap=dist(e.touches)},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(e.touches.length!=2)return;e.preventDefault();if(!gap||view!='menu')return;
+ const r=dist(e.touches)/gap;if(r>1.25||r<.8){big=r>1;gap=0;render()}
+},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+function login(){
+ $('head').innerHTML=$('main').innerHTML=$('bar').innerHTML='';
+ $('box').innerHTML=`<div class="card"><h2>Hello Burger POS</h2><select class="full" id="who"><option value="owner">Owner</option><option value="ks">कृषिथोक</option><option value="bc">भगवान चोक</option></select><input class="full" id="pw" type="password" inputmode="numeric" placeholder="Password"><button class="full go" id="in">खोल्नुहोस्</button></div>`;
+ $('in').onclick=()=>auth.signInWithEmailAndPassword($('who').value+'@hb.local',$('pw').value).catch(()=>alert('Password मिलेन वा internet छैन'));
+}
+auth.onAuthStateChanged(u=>{
+ subs.forEach(f=>f());subs=[];role=null;cart={};menu=[];orders=[];view='menu';
+ const r=u&&u.email.split('@')[0];if(!['owner','ks','bc'].includes(r))return login();
+ role=r;if(r!='owner')br=r;$('box').innerHTML='';render();
+ subs.push(MENU.onSnapshot(s=>{menu=s.docs.map(d=>d.data());render()},fail));
+ subs.push(ORD.orderBy('t','desc').limit(100).onSnapshot(s=>{orders=s.docs.map(d=>d.data());render()},fail));
+});
+</script></body></html>
