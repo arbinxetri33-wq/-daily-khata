@@ -208,14 +208,14 @@ mic.onclick=()=>{
  const typed=()=>{const t=prompt('Order लेख्नुस् वा keyboard को mic थिच्नुस्');if(t)take(t)};
  if(!R)return typed();
  const r=new R();r.lang='en-IN';mic.textContent='🔴';
- r.onresult=e=>take(e.results[0][0].transcript);
-  r.onresult=e=>{const t=e.results[0][0].transcript;alert('सुनियो: '+t);take(t)};
+ r.onresult=e=>{const t=e.results[0][0].transcript;alert('सुनियो: '+t);take(t)};
+ r.onerror=typed;r.onend=()=>mic.textContent='🎤';
  r.start();
 };
-</script>
 const pc=matchMedia('(pointer:fine)').matches;
 document.addEventListener('contextmenu',e=>{
  const b=e.target.closest('[data-add]');if(!b||!pc||!role)return;
  e.preventDefault();
  const k=b.dataset.add;cart[k]=Math.max(0,(cart[k]||0)-1);render();
 });
+</script>
