@@ -149,3 +149,67 @@ setInterval(()=>{
  printBill(o);
 },2000);
 </script></body></html>
+<style>
+@media print{@page{margin:0}#rc{width:48mm!important;padding:1mm;font:bold 16px/1.35 Arial!important;color:#000}
+#rc h2{margin:2px 0;font-size:24px;text-align:center}#rc table{width:100%;border-collapse:collapse}#rc td{vertical-align:top;padding:2px 0;font-weight:bold}#rc td+td{text-align:right;white-space:nowrap;padding-left:4px}#rc hr{border:0;border-top:2px dashed #000}}
+</style>
+<script>
+/* Kitchen slip र customer bill */
+printBill=function(o,bill){
+ const head=`<center>HELLO BURGER<br>${B[o.br]}<br>#${o.no}<br>${new Date(o.t).toLocaleString()}</center><h2>${esc(where(o.tb))}</h2><hr>`;
+ $('rc').innerHTML=head+(bill
+  ?`<table>${o.items.map(i=>`<tr><td>${esc(i.n)}<br>${i.q} × ${i.p}</td><td>${i.q*i.p}</td></tr>`).join('')}</table><hr><h2>जम्मा ${rs(total(o.items))}</h2><center>धन्यवाद! फेरि आउनुहोला 🙏</center>`
+  :o.items.map(i=>`<div style="font-size:20px;margin:4px 0">${i.q} × ${esc(i.n)}</div>`).join('')+'<hr>');
+ window.print();
+};
+const oldRender=render;
+render=function(){
+ oldRender();
+ document.querySelectorAll('[data-print]').forEach(p=>p.insertAdjacentHTML('afterend',`<button data-bill="${p.dataset.print}">🧾 Bill</button>`));
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(b)printBill(orders.find(o=>o.id==b.dataset.bill),true)});
+
+/* Voice order */
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,dui:2,tin:3,char:4,panch:5,'एक':1,'दुई':2,'तीन':3,'चार':4,'पाँच':5};
+const SIZE={small:'S',medium:'M',large:'L'};
+const near=(a,b)=>{if(a==b)return true;if(Math.min(a.length,b.length)<4)return false;
+ let d=[...Array(b.length+1).keys()];
+ for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!=b[j-1]));p=t}}
+ return d[b.length]<=(a.length>6?2:1)};
+const words=s=>s.toLowerCase().replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).replace(/[^a-z0-9\u0900-\u097f]+/g,' ').trim().split(' ').filter(Boolean);
+function take(text){
+ let w=words(text),miss=[],parts=[],cur={q:1,w:[],s:''};
+ for(let i=0;i<w.length;i++){
+  const x=w[i],n=NUM[x]||(/^\d+$/.test(x)?+x:0);
+  if(['table','टेबल'].includes(x)){const t=w[++i];table=String(NUM[t]||t||'');continue}
+  if(['parcel','पार्सल'].includes(x)){table='Parcel';continue}
+  if(['and','ani','अनि','wota','वटा','plate'].includes(x))continue;
+  if(SIZE[x]){cur.s=SIZE[x];continue}
+  if(n){if(cur.w.length){parts.push(cur);cur={q:n,w:[],s:''}}else cur.q=n;continue}
+  cur.w.push(x);
+ }
+ if(cur.w.length)parts.push(cur);
+ for(const p of parts){
+  const found=menu.map(m=>{const nw=words(m.n),hit=p.w.filter(a=>nw.some(b=>near(a,b))).length;return{m,s:hit/Math.max(nw.length,p.w.length)}}).sort((a,b)=>b.s-a.s);
+  const best=found[0];
+  if(!best||best.s<.34||found[1]?.s==best.s||(best.m.sizes&&!best.m.sizes[p.s])){miss.push(p.w.join(' '));continue}
+  const k=best.m.sizes?best.m.id+'|'+p.s:best.m.id;
+  cart[k]=(cart[k]||0)+p.q;
+ }
+ if(miss.length)alert('बुझिएन: '+miss.join(', '));
+ $('box').innerHTML='';render();showCart();
+}
+const mic=document.createElement('button');
+mic.textContent='🎤';mic.style.cssText='position:fixed;left:10px;bottom:80px;z-index:4;font-size:28px;border-radius:50%;width:62px;height:62px';
+document.body.appendChild(mic);
+mic.onclick=()=>{
+ if(!role)return;
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const typed=()=>{const t=prompt('Order लेख्नुस् वा keyboard को mic थिच्नुस्');if(t)take(t)};
+ if(!R)return typed();
+ const r=new R();r.lang='en-IN';mic.textContent='🔴';
+ r.onresult=e=>take(e.results[0][0].transcript);
+ r.onerror=typed;r.onend=()=>mic.textContent='🎤';
+ r.start();
+};
+</script>
