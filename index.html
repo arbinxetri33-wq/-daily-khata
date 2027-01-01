@@ -882,5 +882,44 @@ document.addEventListener('click',e=>{
 if(role)render();
 })();
 </script>
+ <script>
+(()=>{
+const app=firebase.app('khata'),db=app.firestore(),K=['cash','qr','jaldi','nep'];
+let subs=[],orders=null,ready={},dirty=false;
+const list=()=>role=='owner'?['bc','ks']:[role];
+const from=()=>new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+function sync(){
+  if(!role||!orders||!list().every(b=>ready[b]&&Date.now()-ready[b]>4000))return;
+  const sum={},keys=new Set(),min=from();
+  orders.filter(o=>o.pay&&o.paidAt>=min&&list().includes(o.br)).forEach(o=>{
+    const k=o.br+'|'+o.paidAt,s=sum[k]||={cash:0,qr:0,jaldi:0,nep:0};
+    s[o.pay]+=o.items.reduce((a,i)=>a+i.p*i.q,0);keys.add(k);
+  });
+  Object.keys(S.days).forEach(k=>{const[b,d]=k.split('|');if(S.days[k].pos&&d>=min&&list().includes(b))keys.add(k)});
+  keys.forEach(k=>{
+    const x=S.days[k]||={q:{},r:{},low:{}},was=x.pos||{},now=sum[k]||{cash:0,qr:0,jaldi:0,nep:0};
+    if(K.every(f=>(was[f]||0)==now[f]))return;
+    if(x.oth==null)x.oth=(x.nep==null&&x.jaldi==null)?+x.online||0:0;
+    K.forEach(f=>x[f]=(+x[f]||0)+now[f]-(was[f]||0));
+    x.online=(+x.nep||0)+(+x.jaldi||0)+x.oth;
+    x.pos={...now};store();dirty=true;
+  });
+  if(dirty&&!document.querySelector('#modal').innerHTML&&!/INPUT|SELECT/.test(document.activeElement.tagName)){dirty=false;render()}
+}
+app.auth().onAuthStateChanged(u=>{
+  subs.forEach(f=>f());subs=[];orders=null;ready={};
+  const r=u&&u.email.split('@')[0];if(!['owner','ks','bc'].includes(r))return;
+  (r=='owner'?['bc','ks']:[r]).forEach(b=>subs.push(db.collection(`bm_khata/${b}/days`).onSnapshot({includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)ready[b]||=Date.now()})));
+  subs.push(db.collection('bm_khata/shared/posOrders').where('paidAt','>=',from()).onSnapshot(s=>{orders=s.docs.map(d=>d.data())},e=>alert('POS हिसाब आएन: '+e.code)));
+});
+setInterval(sync,2000);
+const old=render;
+render=function(){
+  old();
+  const p=tab==0&&day().pos,box=document.querySelector('#app .box');
+  if(p&&box)box.insertAdjacentHTML('beforeend',`<div style="margin-top:6px;color:#1a7f37"><b>POS बाट (माथिकै रकममा जोडिएको):</b><br>Cash ${rs(p.cash)} • QR ${rs(p.qr)} • JaldiMai ${rs(p.jaldi)} • Nep ${rs(p.nep)}</div>`);
+};
+})();
+</script>
 </body></html>
  
