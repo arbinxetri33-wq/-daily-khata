@@ -390,3 +390,16 @@ render=()=>{
 };
 })();
 </script>
+<script>
+(()=>{
+const b=[...document.querySelectorAll('body > button')].find(x=>x.style.zIndex=='40');
+if(!b)return;
+const h=document.getElementById('head');
+b.style.cssText='background:#0969da;color:#fff;border:0;border-radius:10px;padding:8px;font-size:15px;white-space:nowrap;display:'+b.style.display;
+const short=()=>{if(b.textContent.includes('Online '))b.textContent=b.textContent.replace(' Online ','')};
+const place=()=>{const t=h.querySelector('b');if(t&&t.nextSibling!==b)t.after(b)};
+new MutationObserver(short).observe(b,{childList:true});
+new MutationObserver(place).observe(h,{childList:true});
+short();place();
+})();
+</script>
