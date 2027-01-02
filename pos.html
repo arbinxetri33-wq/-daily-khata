@@ -344,7 +344,7 @@ let web=[],stop;
 const W=db.collection('orders');
 const brOf=s=>/krish|कृषि/i.test(s)?'ks':/bhagwan|भगवान/i.test(s)?'bc':null;
 const btn=document.createElement('button');
-btn.style.cssText='position:fixed;right:10px;bottom:90px;z-index:40;background:#0969da;color:#fff;border:0;border-radius:30px;padding:12px 16px;font-size:15px;display:none';
+btn.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:40;background:#0969da;color:#fff;border:0;border-radius:30px;padding:8px 14px;font-size:14px;box-shadow:0 3px 10px #0004;display:none';
 document.body.append(btn);
 const mineWeb=()=>web.filter(o=>!o.posTaken&&(role=='owner'||!brOf(o.branch)||brOf(o.branch)==role));
 const count=()=>{const n=role?mineWeb().length:0;btn.style.display=n?'':'none';btn.textContent='🌐 Online '+n};
