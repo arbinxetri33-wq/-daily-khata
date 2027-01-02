@@ -338,3 +338,55 @@ document.addEventListener('click',e=>{
 },true);
 })();
 </script>
+<script>
+(()=>{
+let web=[],stop;
+const W=db.collection('orders');
+const brOf=s=>/krish|कृषि/i.test(s)?'ks':/bhagwan|भगवान/i.test(s)?'bc':null;
+const btn=document.createElement('button');
+btn.style.cssText='position:fixed;right:10px;bottom:90px;z-index:40;background:#0969da;color:#fff;border:0;border-radius:30px;padding:12px 16px;font-size:15px;display:none';
+document.body.append(btn);
+const mineWeb=()=>web.filter(o=>!o.posTaken&&(role=='owner'||!brOf(o.branch)||brOf(o.branch)==role));
+const count=()=>{const n=role?mineWeb().length:0;btn.style.display=n?'':'none';btn.textContent='🌐 Online '+n};
+auth.onAuthStateChanged(u=>{
+  if(stop)stop();web=[];count();if(!u)return;
+  stop=W.where('createdAt','>',new Date(Date.now()-864e5)).onSnapshot(s=>{
+    const had=mineWeb().length;
+    web=s.docs.map(d=>({...d.data(),id:d.id}));
+    setTimeout(()=>{count();if(mineWeb().length>had&&navigator.vibrate)navigator.vibrate([200,100,200])},500);
+  },fail);
+});
+btn.onclick=()=>{
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:#fff;color:#000;z-index:98;overflow:auto;padding:14px';
+  box.innerHTML='<button data-x style="padding:10px">✕ Band</button>'+mineWeb().map(o=>
+    '<div style="border:1px solid #ccc;border-radius:10px;padding:10px;margin:10px 0"><b>🌐 '+esc(o.customerName)+' • '+esc(o.customerPhone)+'</b><br>'+esc(o.branch)+' • '+esc(o.orderType)+'<br>'+
+    o.items.map(i=>i.qty+' × '+esc(i.name)).join('<br>')+'<br><b>'+rs(Number(o.total))+'</b>'+(o.instructions?'<br>📝 '+esc(o.instructions):'')+
+    (/^https:/.test(o.address)?'<br><a href="'+esc(o.address)+'" target="_blank">📍 Location</a>':'')+
+    '<br><button data-take="'+o.id+'" style="width:100%;padding:12px;margin-top:8px;background:#1a7f37;color:#fff;border:0;border-radius:8px">POS ma set garnus</button></div>').join('');
+  box.onclick=e=>{
+    e.stopPropagation();
+    if(e.target.dataset.x!=null)return box.remove();
+    const id=e.target.dataset.take;if(!id)return;
+    const o=web.find(x=>x.id==id),t=Date.now();
+    const items=o.items.map((i,n)=>({k:'web'+n,n:i.name,p:Number(i.price),q:Number(i.qty)}));
+    const fee=Number(o.total)-Number(o.subtotal);
+    if(fee>0)items.push({k:'fee',n:'Delivery charge',p:fee,q:1});
+    db.runTransaction(async x=>{
+      const a=await x.get(W.doc(id));if(a.data().posTaken)return;
+      x.set(ORD.doc('web-'+id),{id:'web-'+id,t,no:String(t).slice(-7,-3),br:brOf(o.branch)||(role=='owner'?br:role),items,tb:'Parcel',done:false,web:true,cust:o.customerName+' '+o.customerPhone});
+      x.update(W.doc(id),{posTaken:true});
+    }).then(()=>box.remove()).catch(fail);
+  };
+  document.body.append(box);
+};
+const oldRender=render;
+render=()=>{
+  oldRender();count();
+  document.querySelectorAll('[data-print^="web-"]').forEach(p=>{
+    const c=p.closest('.card'),o=orders.find(x=>x.id==p.dataset.print);
+    if(o&&!c.querySelector('.webtag'))c.insertAdjacentHTML('afterbegin','<div class="webtag" style="color:#0969da;font-weight:bold">🌐 Online • '+esc(o.cust||'')+'</div>');
+  });
+};
+})();
+</script>
