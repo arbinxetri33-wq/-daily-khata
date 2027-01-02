@@ -346,7 +346,7 @@ const brOf=s=>/krish|कृषि/i.test(s)?'ks':/bhagwan|भगवान/i.test
 const btn=document.createElement('button');
 btn.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:40;background:#0969da;color:#fff;border:0;border-radius:30px;padding:8px 14px;font-size:14px;box-shadow:0 3px 10px #0004;display:none';
 document.body.append(btn);
-const mineWeb=()=>web.filter(o=>!o.posTaken&&(role=='owner'||!brOf(o.branch)||brOf(o.branch)==role));
+const mineWeb=()=>web.filter(o=>!o.posTaken);
 const count=()=>{const n=role?mineWeb().length:0;btn.style.display=n?'':'none';btn.textContent='🌐 Online '+n};
 auth.onAuthStateChanged(u=>{
   if(stop)stop();web=[];count();if(!u)return;
@@ -374,7 +374,7 @@ btn.onclick=()=>{
     if(fee>0)items.push({k:'fee',n:'Delivery charge',p:fee,q:1});
     db.runTransaction(async x=>{
       const a=await x.get(W.doc(id));if(a.data().posTaken)return;
-      x.set(ORD.doc('web-'+id),{id:'web-'+id,t,no:String(t).slice(-7,-3),br:brOf(o.branch)||(role=='owner'?br:role),items,tb:'Parcel',done:false,web:true,cust:o.customerName+' '+o.customerPhone});
+            x.set(ORD.doc('web-'+id),{id:'web-'+id,t,no:String(t).slice(-7,-3),br:role=='owner'?br:role,items,tb:'Parcel',done:false,web:true,cust:o.customerName+' '+o.customerPhone});
       x.update(W.doc(id),{posTaken:true});
     }).then(()=>box.remove()).catch(fail);
   };
