@@ -148,7 +148,9 @@ setInterval(()=>{
  localStorage.setItem('apDone',JSON.stringify(done));
  printBill(o);
 },2000);
-</script></body></html>
+</script></script>
+<script>navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');</script>
+</body></html></body></html>
 <style>
 @media print{@page{margin:0}#rc{width:48mm!important;padding:1mm;font:bold 16px/1.35 Arial!important;color:#000}
 #rc h2{margin:2px 0;font-size:24px;text-align:center}#rc table{width:100%;border-collapse:collapse}#rc td{vertical-align:top;padding:2px 0;font-weight:bold}#rc td+td{text-align:right;white-space:nowrap;padding-left:4px}#rc hr{border:0;border-top:2px dashed #000}}
