@@ -731,6 +731,7 @@ if(role)render();
   function copy(){
     const text = 'Daily Khata मा यो error आयो, ठीक गर्ने कोड देऊ:\n' +
       get().map(e => e.t + ' | ' + e.msg + ' | ' + e.where).join('\n');
+   alert(text.slice(0,900));
     navigator.clipboard.writeText(text).then(() => {
       localStorage.removeItem(KEY);
       show();
