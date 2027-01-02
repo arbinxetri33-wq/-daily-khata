@@ -445,3 +445,26 @@ document.addEventListener('click',e=>{
 });
 })();
 </script>
+<script>
+(()=>{
+const old=render;
+render=function(){
+  old();
+  document.querySelectorAll('[data-print]').forEach(p=>{
+    const o=orders.find(x=>x.id==p.dataset.print),c=p.closest('.card');
+    if(!o)return;
+    if(o.cancel){
+      c.querySelectorAll('button').forEach(b=>b.remove());
+      c.style.cssText='text-decoration:line-through;color:#c00';
+      c.insertAdjacentHTML('beforeend','<div>❌ रद्द • '+esc(o.cancel.by)+' • '+esc(o.cancel.why)+'</div>');
+    }else if(!o.pay)c.insertAdjacentHTML('beforeend',`<button data-cancel="${o.id}" style="margin-top:8px;color:#c00">❌ अर्डर रद्द</button>`);
+  });
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cancel]');if(!b||!role)return;
+  const o=orders.find(x=>x.id==b.dataset.cancel);
+  const why=(prompt('किन रद्द गर्ने?')||'').trim();if(!why)return;
+  ORD.doc(o.id).update({cancel:{by:role=='owner'?'Owner':B[role],why},done:true,tb:o.tb+' ❌'}).catch(fail);
+});
+})();
+</script>
