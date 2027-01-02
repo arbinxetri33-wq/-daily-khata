@@ -329,7 +329,6 @@ document.addEventListener('click',e=>{
 (()=>{
 const app=firebase.initializeApp({apiKey:'AIzaSyBqgDLhzX_kC9xj6Ik3yXNH72u8D04yijA',authDomain:'hello-burger-system.firebaseapp.com',projectId:'hello-burger-system',appId:'1:328980664146:web:1a2a98a30d835ca70af48b'},'khata');
 const auth=app.auth(),db=app.firestore();
-db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const NAMES={owner:'Owner',ks:'कृषिथोक',bc:'भगवान चोक'};
 let subs=[],ready={},remote={},base={},redraw=false;
 try{base=JSON.parse(localStorage.getItem('hbsync'))||{}}catch(e){}
@@ -956,7 +955,6 @@ async function reset(){
     for(const p of paths)(await db.collection(p).get({source:'server'})).forEach(d=>docs.push(d));
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(docs.map(d=>({path:d.ref.path,data:d.data()})))],{type:'application/json'}));
-    a.download='khata-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
         if(!confirm('सबै हिसाब मेटाउने हो? फर्काउन मिल्दैन।'))return;
     const ks=prompt('कृषिथोक गल्लामा अहिले कति cash छ?','0'),bc=prompt('भगवान चोक गल्लामा कति cash छ?','0');
     if(ks===null||bc===null||isNaN(ks)||isNaN(bc))return alert('रद्द भयो');
