@@ -990,5 +990,20 @@ window.addEventListener('click',e=>{
 },true);
 })();
 </script>
+ <script>
+(()=>{
+const old=settings;
+settings=()=>{
+  if(role!='owner')return old();
+  const a=prompt('Owner को नयाँ password (कम्तीमा ६ अंक)');
+  if(!a)return;
+  if(a.length<6)return alert('कम्तीमा ६ अंक चाहिन्छ');
+  if(prompt('फेरि एक पटक लेख्नुस्')!==a)return alert('दुईटा password मिलेन');
+  firebase.app('khata').auth().currentUser.updatePassword(a)
+    .then(()=>alert('Password फेरियो'))
+    .catch(e=>alert(e.code=='auth/requires-recent-login'?'Logout गरेर फेरि login गर्नुस्, अनि फेर्नुस्':'भएन: '+e.code));
+};
+})();
+</script>
 </body></html>
  
