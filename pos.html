@@ -172,11 +172,11 @@ printBill=async function(o,bill){
    const s=await t.get(c),next=(s.exists?s.data().n:0)+1;
    t.set(c,{n:next});t.update(r,{billNo:next});return next;
   });
- }catch(e){if(bill)return alert('बिल नम्बर बनेन: '+e.code)}
+  }catch(e){if(bill&&!confirm('बिल नम्बर बनेन। अस्थायी रसिद निकाल्ने?'))return}
  const num=no?o.br.toUpperCase()+'-'+no:o.no;
  $('rc').innerHTML=bill
  ?`<center><div style="font-size:19px">HELLO BURGER</div>वडा नं. ५, बिर्तामोड, झापा<br>शाखा: ${B[o.br]}<br>PAN: 615148555</center><hr>
- बिल नं. ${num}<br>${when}<br>${esc(where(o.tb))}<br>${top}<hr>
+  ${no?'बिल नं. '+num:'अस्थायी रसिद (बिल होइन) • '+num}<br>${when}<br>${esc(where(o.tb))}<br>${top}<hr>
  <table style="font-size:15px">${o.items.map(i=>`<tr><td>${esc(i.n)}<br>${i.q} × ${i.p}</td><td>${i.q*i.p}</td></tr>`).join('')}</table><hr>
  <div style="font-size:21px;text-align:center">जम्मा ${rs(total(o.items))}</div><hr>
  <center>धन्यवाद! फेरि आउनुहोला 🙏</center>`
