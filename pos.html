@@ -405,3 +405,43 @@ new MutationObserver(place).observe(h,{childList:true});
 short();place();
 })();
 </script>
+<script>
+document.addEventListener('click',e=>{
+  if(!role||!e.target.closest('[data-a="save"]')||!table||table=='Parcel')return;
+  const b=role=='owner'?br:role;
+  const o=orders.find(x=>x.tb==table&&x.br==b&&!x.pay&&Date.now()-x.t<432e5);
+  if(!o||!confirm('Table '+table+' को अर्डर चलिरहेको छ।\nOK = त्यसैमा थप्ने\nCancel = नयाँ अर्डर'))return;
+  e.stopPropagation();
+  const add=lines(),items=o.items.map(i=>({...i}));
+  add.forEach(n=>{const f=items.find(i=>i.n==n.n&&i.p==n.p);f?f.q+=n.q:items.push({...n})});
+  ORD.doc(o.id).update({items,done:false,add:{t:Date.now(),items:add}}).catch(fail);
+  cart={};table='';$('box').innerHTML='';render();
+},true);
+setInterval(()=>{
+  if(!role||!since)return;
+  const o=orders.find(x=>x.add&&x.br==br&&x.add.t>since&&!done.includes('a'+x.add.t));
+  if(!o)return;
+  done=[...done,'a'+o.add.t].slice(-300);
+  localStorage.setItem('apDone',JSON.stringify(done));
+  printBill({...o,items:o.add.items,tb:o.tb+' (थप)'});
+},2000);
+</script>
+<script>
+(()=>{
+const old=render;
+render=function(){
+  old();
+  document.querySelectorAll('[data-bill]').forEach(b=>{
+    const o=orders.find(x=>x.id==b.dataset.bill);
+    if(!o||o.pay||!o.tb||o.tb=='Parcel'||Date.now()-o.t>432e5)return;
+    b.insertAdjacentHTML('afterend',`<button data-more="${o.id}">➕ थप</button>`);
+  });
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-more]');if(!b||!role)return;
+  const o=orders.find(x=>x.id==b.dataset.more);
+  if(role=='owner')br=o.br;
+  table=o.tb;view='menu';render();
+});
+})();
+</script>
