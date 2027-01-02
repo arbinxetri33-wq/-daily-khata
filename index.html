@@ -956,7 +956,7 @@ async function reset(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(docs.map(d=>({path:d.ref.path,data:d.data()})))],{type:'application/json'}));
     a.download='khata-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
-    if(prompt('Backup download भयो कि जाँच्नुस्। सबै हिसाब मेटाउन CLEAR लेख्नुस्')!='CLEAR')return;
+        if(!confirm('सबै हिसाब मेटाउने हो? फर्काउन मिल्दैन।'))return;
     const ks=prompt('कृषिथोक गल्लामा अहिले कति cash छ?','0'),bc=prompt('भगवान चोक गल्लामा कति cash छ?','0');
     if(ks===null||bc===null||isNaN(ks)||isNaN(bc))return alert('रद्द भयो');
     busy=true;
